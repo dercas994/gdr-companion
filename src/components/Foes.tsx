@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { CondBadges } from './Conditions'
 import { useApp } from '../App'
 import { FOE_STATES } from '../lib/foes'
 import type { EncounterView } from '../lib/types'
@@ -43,6 +44,7 @@ export function FoesBoard({ campaignId, gm = false }: { campaignId: string; gm?:
             <span className="foe-name">{f.name}</span>
             <span className="foe-meter" aria-hidden="true">{[0, 1, 2, 3].map(i => <i key={i} className={i < 4 - f.state ? 'on' : ''} />)}</span>
             <span className="foe-state">{FOE_STATES[f.state]}</span>
+            {f.cond?.length ? <span className="foe-cond"><CondBadges list={f.cond} small /></span> : null}
           </li>
         ))}
       </ul>

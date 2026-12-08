@@ -254,6 +254,8 @@ export interface EncounterUnit {
   stress: number
   defeated: boolean
   note?: string
+  /** Condizioni (Vulnerabile, Trattenuto…) */
+  cond?: string[]
 }
 /** Ambiente aggiunto a uno scontro: del manuale (env) o creato dal master (custom). */
 export interface EncounterEnv { uid: string; env?: string; custom?: { name: string; text: string } }
@@ -278,7 +280,7 @@ export interface Encounter {
 }
 
 /** Nemico come lo vedono i giocatori: 0 Illeso, 1 Ferito, 2 Malconcio, 3 Allo stremo, 4 Abbattuto. */
-export interface FoeView { uid: string; name: string; state: 0 | 1 | 2 | 3 | 4 }
+export interface FoeView { uid: string; name: string; state: 0 | 1 | 2 | 3 | 4; cond?: string[] }
 /** Scontro in corso visto dai giocatori (encounter_id null = nessuno scontro in corso). */
 export interface EncounterView { encounter_id: string | null; name: string; foes: FoeView[]; updated_at?: string }
 

@@ -1,4 +1,5 @@
 import { bonusText, featureBonus, featureCosts, featureDamage, featureDie, featureOptions, textDamage, type FeatureOption, type PendingBonus } from '../lib/costs'
+import { CondToggles } from './Conditions'
 import { advKind, GearGlyph } from './GearArt'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../App'
@@ -117,7 +118,7 @@ export function EncounterTab({ campaignId, campaign, partySize, patchCampaign, c
     if (stageOf(cur) === 'in_corso') {
       publish({
         encounter_id: cur.id, name: cur.name,
-        foes: cur.units.map(u => { const a = byId(u.adv); return { uid: u.uid, name: u.name, state: foeState(u.hp, a?.hp ?? 0, u.defeated) } }),
+        foes: cur.units.map(u => { const a = byId(u.adv); return { uid: u.uid, name: u.name, state: foeState(u.hp, a?.hp ?? 0, u.defeated), ...(u.cond?.length && !u.defeated ? { cond: u.cond } : {}) } }),
       })
     } else if (shownId.current === cur.id) publish(cleared)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -414,6 +415,7 @@ function UnitCard({ u, a, onChange, onRemove, onDefeatMinions, onRoll, onFear }:
         <span>{a.weapon}: {RANGE_IT[a.range] ?? a.range}, {dmgDice} {DMG_IT(a.damage_type)}{hordeHalf ? ' (orda dimezzata)' : ''}</span>
       </div>
 
+      <CondToggles compact list={u.cond ?? []} onChange={cond => onChange({ cond })} disabled={u.defeated} />
       {!minion && <div className="unit-track"><span>PF</span><Pips kind="hp" size="sm" max={a.hp} value={u.hp} onChange={hp => onChange({ hp, defeated: hp >= a.hp })} /></div>}
       {a.stress > 0 && <div className="unit-track"><span>Stress</span><Pips kind="stress" size="sm" max={a.stress} value={u.stress} onChange={stress => onChange({ stress })} /></div>}
 

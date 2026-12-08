@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { CondToggles } from './Conditions'
 import { ArmorBadge, Burden, DamageBig, GearGlyph, RangeGauge, gearKind } from './GearArt'
 import { ROMAN } from './Rank'
 import type { Character, TraitKey } from '../lib/types'
@@ -17,7 +18,6 @@ import type { Homebrew } from '../lib/types'
 import { useApp } from '../App'
 import { beastWeapon } from '../lib/beast'
 
-const CONDITIONS = ['Vulnerabile', 'Trattenuto', 'Nascosto', 'Distratto', 'Avvelenato', 'In fiamme']
 
 export function SheetTab({ c, canEdit, canCreate = false, patch, onRoll, onDamage, allies = [], afterGear, onStress, onPlayCard, onCardTokens, onBeastEvo }: {
   c: Character; canEdit: boolean; canCreate?: boolean; patch: (p: Partial<Character>) => void; onRoll: (t: TraitKey | null, o?: { label?: string; adv?: -1 | 0 | 1; cost?: { stress?: number; hope?: number } }) => void; onDamage?: (p: DicePreset) => void
@@ -201,17 +201,7 @@ export function SheetTab({ c, canEdit, canCreate = false, patch, onRoll, onDamag
 
       <section>
         <h2>Condizioni</h2>
-        <div className="chip-grid">
-          {CONDITIONS.map(k => {
-            const on = d.conditions?.includes(k)
-            return (
-              <button key={k} type="button" disabled={!canEdit} className={`chip ${on ? 'sel fear' : ''}`}
-                onClick={() => setData({ conditions: on ? d.conditions.filter(x => x !== k) : [...(d.conditions ?? []), k] })}>
-                <span>{k}</span>
-              </button>
-            )
-          })}
-        </div>
+        <CondToggles list={d.conditions ?? []} disabled={!canEdit} onChange={l => setData({ conditions: l })} />
       </section>
 
       <section>

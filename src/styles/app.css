@@ -2835,3 +2835,18 @@ body.screen-mode { overflow: hidden; background: #07060d; }
 .adv-stat-head span { display: grid; }
 .adv-stat-head small { color: var(--muted); }
 .best-row .br-stats { grid-column: 2 / -1; }
+
+/* ---------- condizioni con icona ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.cond-toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.4rem; }
+.cond-t { display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.6rem; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,0.03); color: var(--muted); font: inherit; font-size: 0.9rem; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.cond-t .cond-ico { opacity: 0.45; transition: opacity .2s, transform .2s; }
+.cond-t.on { color: var(--parchment); border-color: var(--cc); background: color-mix(in srgb, var(--cc) 16%, transparent); box-shadow: 0 0 14px -6px var(--cc); }
+.cond-t.on .cond-ico { opacity: 1; transform: scale(1.08); }
+.cond-t:disabled { cursor: default; }
+.cond-toggles.compact { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.15rem 0 0.4rem; }
+.cond-toggles.compact .cond-t { padding: 0.25rem; border-radius: 8px; }
+.cond-badges { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
+.cond-badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1rem 0.5rem 0.1rem 0.3rem; border-radius: 999px; background: color-mix(in srgb, var(--cc) 16%, transparent); border: 1px solid color-mix(in srgb, var(--cc) 55%, transparent); font-size: 0.82rem; color: var(--parchment); }
+.cond-badges.small .cond-badge { font-size: 0.75rem; }
+.foe-cond { grid-column: 1 / -1; }

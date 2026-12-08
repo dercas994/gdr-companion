@@ -1,4 +1,5 @@
 import type { Character, Member, Roll } from '../lib/types'
+import { CondBadges } from './Conditions'
 import { DeathCrack } from './Effects'
 import { className, getSubclass } from '../data'
 import { evasion, hopeMax, MAX_FEAR, thresholds } from '../lib/rules'
@@ -47,7 +48,7 @@ export function PartyCard({ c, owner, editable, onPatch, isMe, compact, spotlit 
           <span>Soglie <b>{maj}/{sev}/{sev * 2}</b></span>
         </div>
       )}
-      {c.data.conditions?.length > 0 && <p className="conditions">{c.data.conditions.join(', ')}</p>}
+      {c.data.conditions?.length > 0 && <p className="conditions"><CondBadges list={c.data.conditions} small /></p>}
       {down && <DeathCrack seed={c.id} x={22} y={52} label="A terra: mossa di morte" />}
     </article>
   )
