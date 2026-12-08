@@ -2957,3 +2957,4 @@ body.quake .char-page { animation: quake 0.6s cubic-bezier(.36,.07,.19,.97); }
 .pack-hb-head { margin-top: 1.2rem; }
 .pack-hb-head h3 { margin: 0; }
 .toast-undo { margin-left: 0.6rem; padding: 0.15rem 0.6rem; border-radius: 999px; border: 1px solid currentColor; background: none; color: inherit; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.pack-btn { margin-top: 1.75rem; }
