@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ClassSigil, classColors } from '../components/ClassSigil'
 import { ArmorBadge, GearGlyph, gearKind } from '../components/GearArt'
 import { useApp } from '../App'
 import type { SheetData, TraitKey } from '../lib/types'
@@ -198,7 +199,7 @@ function StepClass({ d, set }: StepProps) {
         {CLASSES.map(c => (
           <button key={c.id} type="button" className={`pick ${d.class_id === c.id ? 'sel' : ''}`}
             onClick={() => set({ class_id: c.id, subclass_id: '', loadout: [], primary_weapon_id: '', secondary_weapon_id: '' })}>
-            <span className="pick-title">{className(c.id)}</span>
+            <span className="pick-title"><span className="class-medal" style={{ ['--c1' as string]: classColors(c.id)[0], ['--c2' as string]: classColors(c.id)[1] }}><ClassSigil id={c.id} size={26} /></span>{className(c.id)}</span>
             <span className="pick-desc clamp">{firstSentence(c.description)}</span>
             <span className="pick-domains">
               {c.domains.map(x => <span key={x} className="dom-tag" style={{ ['--dom' as any]: DOMAIN_COLOR[x] }}>{domainName(x)}</span>)}

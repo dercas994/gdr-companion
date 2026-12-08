@@ -1,4 +1,5 @@
 import { useCampaignTheme } from '../lib/campaignTheme'
+import { ClassSigil, classColors } from '../components/ClassSigil'
 import { LevelUpFx, RankBadge, RankCorners, rankOf } from '../components/Rank'
 import { accentVars } from '../components/Portrait'
 import { useEffect, useState, useRef, useLayoutEffect } from 'react'
@@ -307,7 +308,9 @@ export function CharacterPage({ id }: { id: string }) {
         right={canEdit && <button className="btn btn-ghost small" onClick={() => setSheet('edit')}>Modifica</button>} />
 
       <LevelUpFx level={c.level} name={c.name} />
-      <header className="char-hero">
+      <header className="char-hero with-class" style={{ ['--c1' as string]: classColors(c.data.class_id)[0], ['--c2' as string]: classColors(c.data.class_id)[1] }}>
+        <ClassSigil id={c.data.class_id} className="hero-watermark" size={220} />
+        {!portrait && <span className="hero-monogram" aria-hidden="true">{c.name.trim().charAt(0).toUpperCase()}<ClassSigil id={c.data.class_id} size={30} /></span>}
         {portrait && (
           <div className={`portrait-frame ${levelTick ? 'leveled' : ''}`} key={`f${levelTick}`}>
             <img className={`char-portrait ${ownPortrait ? 'own' : ''}`} src={portrait} alt={ownPortrait ? `Ritratto di ${c.name}` : ''} />
@@ -323,7 +326,7 @@ export function CharacterPage({ id }: { id: string }) {
         {!ownPortrait && canEdit && <button className="btn btn-ghost small hero-add-portrait" onClick={() => setSheet('edit')}>Aggiungi il ritratto del personaggio</button>}
         <h1 className="char-name">{c.name}</h1>
         <p className="char-line">
-          {className(c.data.class_id)}{sub ? `, ${sub.name}` : ''}, livello {c.level} <RankBadge level={c.level} />
+          <ClassSigil id={c.data.class_id} size={20} className="inline" />{className(c.data.class_id)}{sub ? `, ${sub.name}` : ''}, livello {c.level} <RankBadge level={c.level} />
           {c.data.pronouns && <span className="pron"> ({c.data.pronouns})</span>}
         </p>
         <p className="char-line dim">{[anc, getCommunity(c.data.community_id)?.name].filter(Boolean).join(', ')}</p>

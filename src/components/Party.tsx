@@ -1,4 +1,5 @@
 import type { Character, Member, Roll } from '../lib/types'
+import { ClassSigil } from './ClassSigil'
 import { CondBadges } from './Conditions'
 import { DeathCrack } from './Effects'
 import { className, getSubclass } from '../data'
@@ -29,7 +30,7 @@ export function PartyCard({ c, owner, editable, onPatch, isMe, compact, spotlit 
         <div>
           <a href={`#/pg/${c.id}`} className="party-name">{c.name}</a>
           {spotlit && <span className="spot-tag">Sotto il riflettore</span>}
-          <span className="party-sub">{className(c.data.class_id)}{sub ? `, ${sub.name}` : ''}, liv. {c.level}{owner ? ` (${owner})` : ''}</span>
+          <span className="party-sub"><ClassSigil id={c.data.class_id} size={15} className="inline" />{className(c.data.class_id)}{sub ? `, ${sub.name}` : ''}, liv. {c.level}{owner ? ` (${owner})` : ''}</span>
         </div>
       </header>
       <div className="vital"><span className="vital-k">PF</span>
