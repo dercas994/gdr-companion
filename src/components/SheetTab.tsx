@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { equipPatch, slotOptions, type Slot } from '../lib/gear'
 import { Backpack } from './Backpack'
 import { CondToggles } from './Conditions'
 import { ArmorBadge, Burden, DamageBig, GearGlyph, RangeGauge, gearKind } from './GearArt'
@@ -49,6 +50,12 @@ export function SheetTab({ c, canEdit, canCreate = false, patch, onRoll, onDamag
   // homebrew: lo crea e modifica solo il master; il giocatore lo usa
   const ops = useHbOps(c, patch)
   const [hbEditing, setHbEditing] = useState<Homebrew | null>(null)
+  const [swap, setSwap] = useState<Slot | null>(null)
+  // armi e armature del manuale riposte nello zaino
+  const stored: { id: string; name: string; slot: Slot }[] = [
+    ...(d.inventory_weapon_ids ?? []).map(id => getWeapon(id, d)).filter(Boolean).map(w => ({ id: w!.id, name: w!.name, slot: (w!.category ?? 'primary') as Slot })),
+    ...(d.inventory_armor_ids ?? []).map(id => getArmor(id, d)).filter(Boolean).map(a => ({ id: a!.id, name: a!.name, slot: 'armor' as Slot })),
+  ]
   const play = { onStress, onPlayCard, onCardTokens }
   const pack = ops.list.filter(h => h.kind === 'item' || ((h.kind === 'weapon' || h.kind === 'armor') && !ops.equipped(h)))
   // privilegio giocabile: i suoi pulsanti; altrimenti i soli usi di Stress letti dal testo
@@ -126,11 +133,14 @@ export function SheetTab({ c, canEdit, canCreate = false, patch, onRoll, onDamag
                 )
               })}
               {gearFeature(w.id, w.name, w.feature_it || w.feature || '')}
+              {canEdit && w.id !== 'beast' && <button type="button" className="gc-swap" onClick={() => setSwap(i === 0 && getWeapon(d.primary_weapon_id, d) ? 'primary' : 'secondary')}>Cambia o togli</button>}
             </div>
           ))}
-          {!beastW && !getWeapon(d.primary_weapon_id, d) && <EmptySlot label="Arma primaria" />}
+          {!beastW && !getWeapon(d.primary_weapon_id, d) && <EmptySlot label="Arma primaria" onEquip={canEdit ? () => setSwap('primary') : undefined} />}
           {!beastW && !getWeapon(d.secondary_weapon_id, d) && (
-            <EmptySlot label="Arma secondaria" note={getWeapon(d.primary_weapon_id, d)?.burden === 'Two-Handed' ? 'Mani occupate dall’arma a due mani' : undefined} />
+            getWeapon(d.primary_weapon_id, d)?.burden === 'Two-Handed'
+              ? <EmptySlot label="Arma secondaria" note="Mani occupate dall’arma a due mani" />
+              : <EmptySlot label="Arma secondaria" onEquip={canEdit ? () => setSwap('secondary') : undefined} />
           )}
           {armor ? (
             <div className={`gear-item gear-card armor-card ${armor.id.startsWith('hb:') ? 'is-hb' : ''}`}>
@@ -150,10 +160,12 @@ export function SheetTab({ c, canEdit, canCreate = false, patch, onRoll, onDamag
               </div>
               <p className="gc-note">Soglie già aumentate dal livello (armatura da sola {armor.thresholds[0]}/{armor.thresholds[1]}). Lo scudo indica le caselle Armatura.</p>
               {gearFeature(armor.id, armor.name, armor.feature_it || armor.feature || '')}
+              {canEdit && <button type="button" className="gc-swap" onClick={() => setSwap('armor')}>Cambia o togli</button>}
             </div>
-          ) : <EmptySlot label="Armatura" note={`Senza armatura: soglie ${maj}/${sev}`} />}
+          ) : <EmptySlot label="Armatura" note={`Senza armatura: soglie ${maj}/${sev}`} onEquip={canEdit ? () => setSwap('armor') : undefined} />}
         </div>
-        {canEdit && <p className="hint">Per cambiare armi e armatura del manuale usa Modifica in alto; quelle homebrew si equipaggiano dallo Zaino.</p>}
+        {swap && <SwapSheet slot={swap} d={d} onClose={() => setSwap(null)}
+          onPick={(id, danger) => { patch({ data: { ...d, ...equipPatch(d, swap, id) }, ...(danger ? { stress_marked: Math.min(c.stress_max, c.stress_marked + 1) } : {}) }); setSwap(null) }} />}
       </section>
 
       {afterGear}
@@ -210,9 +222,20 @@ export function SheetTab({ c, canEdit, canCreate = false, patch, onRoll, onDamag
 
       <section>
         <Backpack text={d.inventory ?? ''} gold={d.gold} canEdit={canEdit} onText={v => setData({ inventory: v })} onGold={g => setData({ gold: g })}
-          extraCount={pack.length}
+          extraCount={pack.length + stored.length}
           addButtons={canCreate ? <HbAddButtons kinds={['item', 'weapon', 'armor']} onAdd={setHbEditing} /> : undefined}
-          extra={pack.length > 0 ? <div className="hb-list pack">{pack.map(h => <HbCard key={h.id} h={h} c={c} ops={ops} canEdit={canEdit} canCreate={canCreate} onEdit={setHbEditing} play={play} collapsed />)}</div> : undefined} />
+          extra={pack.length + stored.length > 0 ? <>
+            {stored.length > 0 && <ul className="pack-list stored">
+              {stored.map((g, i) => (
+                <li key={g.slot + g.id + i}>
+                  {g.slot === 'armor' ? <ArmorBadge score={getArmor(g.id, d)?.score ?? 0} /> : <GearGlyph kind={gearKind(g.name, getWeapon(g.id, d)?.name_en)} />}
+                  <span className="pack-name"><b>{g.name}</b><small>{g.slot === 'armor' ? 'Armatura' : g.slot === 'secondary' ? 'Arma secondaria' : 'Arma primaria'}</small></span>
+                  {canEdit && <button type="button" className="btn btn-ghost small" onClick={() => setData(equipPatch(d, g.slot, g.id))}>Equipaggia</button>}
+                </li>
+              ))}
+            </ul>}
+            {pack.length > 0 && <div className="hb-list pack">{pack.map(h => <HbCard key={h.id} h={h} c={c} ops={ops} canEdit={canEdit} canCreate={canCreate} onEdit={setHbEditing} play={play} collapsed />)}</div>}
+          </> : undefined} />
       </section>
 
       <section>
@@ -231,12 +254,42 @@ export function SheetTab({ c, canEdit, canCreate = false, patch, onRoll, onDamag
   )
 }
 
-function EmptySlot({ label, note }: { label: string; note?: string }) {
+function EmptySlot({ label, note, onEquip }: { label: string; note?: string; onEquip?: () => void }) {
   return (
     <div className="gear-item empty">
       <span className="gear-caselle">{label}</span>
       <span className="hint">{note ?? 'Nessuna'}</span>
+      {onEquip && <button type="button" className="btn btn-ghost small" onClick={onEquip}>Equipaggia</button>}
     </div>
+  )
+}
+
+const SLOT_NAME: Record<Slot, string> = { primary: 'Arma primaria', secondary: 'Arma secondaria', armor: 'Armatura' }
+
+/** Cambia, togli o metti un'arma o l'armatura con quello che c'è nello zaino. */
+function SwapSheet({ slot, d, onClose, onPick }: { slot: Slot; d: SheetData; onClose: () => void; onPick: (id: string, danger: boolean) => void }) {
+  const [danger, setDanger] = useState(false)
+  const cur = slot === 'armor' ? getArmor(d.armor_id, d) : getWeapon(slot === 'primary' ? d.primary_weapon_id : d.secondary_weapon_id, d)
+  const opts = slotOptions(d, slot)
+  return (
+    <Sheet open onClose={onClose} title={SLOT_NAME[slot]}>
+      {cur && <p className="swap-cur">Ora: <b>{cur.name}</b></p>}
+      {slot !== 'armor'
+        ? <label className="toggle small swap-danger"><input type="checkbox" checked={danger} onChange={e => setDanger(e.target.checked)} /> In pericolo: cambiare arma costa 1 Stress</label>
+        : <p className="hint">Indossare o togliere un’armatura richiede tempo: di solito si fa fuori dal combattimento.</p>}
+      {opts.length > 0 && <p className="field-title">Dallo zaino</p>}
+      <div className="list-pick swap-list">
+        {opts.map(o => (
+          <button key={o.id} type="button" className="list-item gear-pick" onClick={() => onPick(o.id, danger)}>
+            {slot === 'armor' ? <ArmorBadge score={getArmor(o.id, d)?.score ?? 0} /> : <GearGlyph kind={gearKind(o.name, getWeapon(o.id, d)?.name_en)} />}
+            <span className="pick-title">{o.name}</span>
+            <span className="w-stats">{o.sub}</span>
+          </button>
+        ))}
+      </div>
+      {opts.length === 0 && <p className="empty">Nello zaino non c’è niente per questo posto. Armi e armature nuove te le dà il master{slot === 'armor' ? '' : ', oppure si scelgono da Modifica'}.</p>}
+      {cur && <button type="button" className="btn btn-ghost" onClick={() => onPick('', danger)}>Togli e metti nello zaino</button>}
+    </Sheet>
   )
 }
 

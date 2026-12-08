@@ -123,6 +123,8 @@ export interface SheetData {
   secondary_weapon_id: string
   armor_id: string
   inventory_weapon_ids: string[]
+  /** Armature del manuale riposte nello zaino. */
+  inventory_armor_ids?: string[]
   inventory: string
   gold: { handfuls: number; bags: number; chests: number }
   loadout: string[]

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { equipPatch, type Slot } from '../lib/gear'
 import { ArmorBadge, GearGlyph, gearKind, itemKind } from './GearArt'
 import { StressButtons } from './StressUse'
 import type { StressUse } from '../lib/costs'
@@ -87,10 +88,10 @@ export function useHbOps(c: Character, patch: (p: Partial<Character>) => void) {
     setQty(h: Homebrew, n: number) { save(list.map(x => (x.id === h.id ? { ...x, quantity: n } : x))) },
     split(h: Homebrew) { save(list.map(x => (x.id === h.id ? { ...x, abilities: splitAbilities(h.text) } : x))) },
     equip(h: Homebrew) {
-      if (h.kind === 'armor') return save(list, { armor_id: d.armor_id === id(h) ? '' : id(h) })
-      if (h.category === 'secondary') return save(list, { secondary_weapon_id: d.secondary_weapon_id === id(h) ? '' : id(h) })
-      const twoHanded = h.burden === 'Two-Handed'
-      save(list, { primary_weapon_id: d.primary_weapon_id === id(h) ? '' : id(h), ...(twoHanded ? { secondary_weapon_id: '' } : {}) })
+      // quello che si toglie (anche del manuale) finisce nello zaino
+      const slot: Slot = h.kind === 'armor' ? 'armor' : h.category === 'secondary' ? 'secondary' : 'primary'
+      const cur = slot === 'armor' ? d.armor_id : slot === 'secondary' ? d.secondary_weapon_id : d.primary_weapon_id
+      save(list, equipPatch(d, slot, cur === id(h) ? '' : id(h)))
     },
     equipped: (h: Homebrew) => [d.primary_weapon_id, d.secondary_weapon_id, d.armor_id].includes(id(h)),
   }

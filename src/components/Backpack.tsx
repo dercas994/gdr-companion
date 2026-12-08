@@ -110,7 +110,7 @@ function PackSheet({ items, gold, canEdit, onClose, onItems, onGold, extra, addB
       )}
 
       {(extra || addButtons) && <>
-        <div className="section-head pack-hb-head"><h3>Homebrew</h3>{addButtons}</div>
+        <div className="section-head pack-hb-head"><h3>Armi, armature e homebrew</h3>{addButtons}</div>
         {extra}
       </>}
     </Sheet>
