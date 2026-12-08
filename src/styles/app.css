@@ -2722,3 +2722,55 @@ body.screen-mode { overflow: hidden; background: #07060d; }
 .world-card:hover { border-color: var(--accent, var(--hope)); transform: translateY(-1px); }
 .world-card b { font-family: var(--font-display, inherit); font-size: 1.02rem; }
 .world-card span { font-size: 0.86rem; opacity: 0.75; line-height: 1.35; }
+
+/* ---------- armi e armature come carte ---------- */
+.gear-card { --gc: var(--hope); --gc-deep: var(--hope-deep); gap: 0.6rem; padding: 0.85rem 0.9rem 0.9rem; border-left: 1px solid var(--line);
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--gc) 13%, transparent), transparent 60%),
+    linear-gradient(180deg, var(--dusk-2), var(--dusk));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05); overflow: hidden; }
+.gear-card::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: linear-gradient(var(--gc), var(--gc-deep)); }
+.gear-card.is-hb { --gc: #D6935A; --gc-deep: #8a5126; }
+.gear-card.armor-card { --gc: #A9B7C9; --gc-deep: #5d6a7b; }
+.gc-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.7rem; }
+.gc-title { display: grid; min-width: 0; }
+.gc-title b { font-family: var(--f-display); font-size: 1.18rem; line-height: 1.15; }
+.gc-title .gear-caselle { font-size: 0.78rem; color: var(--muted); }
+.gear-glyph { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: var(--gc);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--gc) 22%, var(--dusk-3)), var(--dusk) 75%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gc) 55%, transparent), 0 0 0 4px rgba(0,0,0,0.25), 0 0 18px -4px color-mix(in srgb, var(--gc) 60%, transparent); }
+.gear-glyph svg { width: 28px; height: 28px; filter: drop-shadow(0 1px 0 rgba(0,0,0,0.5)); }
+.burden { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+.burden svg { width: 20px; height: 16px; }
+.gear-card .gear-mode { display: grid; gap: 0.5rem; }
+.gear-card .gear-mode.multi { padding: 0.55rem 0 0; display: grid; }
+.gc-stats { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 0.45rem; padding: 0.55rem 0.6rem; border-radius: 10px; background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.05); }
+.gc-stat { display: grid; align-content: start; gap: 0.15rem; min-width: 0; }
+.gc-stat > small { font-size: 0.68rem; color: var(--muted); }
+.gc-stat > b { font-family: var(--f-display); font-size: 1rem; }
+.gc-stat > em { font-style: normal; font-size: 0.72rem; color: var(--muted); }
+.gc-stat.dmg { justify-items: end; text-align: right; }
+.range-gauge { display: grid; gap: 0.2rem; }
+.rg-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; align-items: end; height: 14px; }
+.rg-bars i { display: block; border-radius: 2px; background: rgba(255,255,255,0.1); }
+.rg-bars i:nth-child(1) { height: 5px; } .rg-bars i:nth-child(2) { height: 7px; } .rg-bars i:nth-child(3) { height: 9px; } .rg-bars i:nth-child(4) { height: 11px; } .rg-bars i:nth-child(5) { height: 14px; }
+.rg-bars i.on { background: linear-gradient(var(--gc), var(--gc-deep)); }
+.rg-label { font-family: var(--f-display); font-size: 0.95rem; }
+.dmg-big { display: grid; justify-items: end; line-height: 1; }
+.dmg-big b { font-family: var(--f-display); font-size: 1.45rem; letter-spacing: 0.01em; }
+.dmg-big small { font-size: 0.68rem; margin-top: 0.15rem; }
+.dmg-big.phy b { color: #E9EEF5; text-shadow: 0 0 12px rgba(190, 210, 235, 0.25); } .dmg-big.phy small { color: #AFC0D6; }
+.dmg-big.mag b { color: #D2B7FF; text-shadow: 0 0 14px rgba(154, 107, 224, 0.55); } .dmg-big.mag small { color: #B696EE; }
+.dmg-big.both b { background: linear-gradient(90deg, #E9EEF5, #D2B7FF); -webkit-background-clip: text; background-clip: text; color: transparent; } .dmg-big.both small { color: #c7b4e8; }
+.gear-card .gear-btns { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.gear-card .gear-btns .btn { flex: 1 1 auto; }
+.armor-badge { position: relative; display: grid; place-items: center; width: 46px; height: 52px; }
+.armor-badge svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: color-mix(in srgb, var(--gc) 18%, var(--dusk-3)); stroke: var(--gc); stroke-width: 1.6; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--gc) 35%, transparent)); }
+.armor-badge b { position: relative; font-family: var(--f-display); font-size: 1.35rem; color: #EEF2F8; margin-top: -3px; }
+.gc-thresholds { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 0.35rem; padding: 0.5rem 0.6rem; border-radius: 10px; background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.05); text-align: center; }
+.gc-thresholds > span { display: grid; gap: 0.05rem; }
+.gc-thresholds small { font-size: 0.72rem; color: var(--muted); }
+.gc-thresholds em { font-style: normal; font-size: 0.72rem; color: var(--danger); }
+.gc-thresholds > b { font-family: var(--f-display); font-size: 1.35rem; padding: 0.05rem 0.45rem; border-radius: 8px; background: rgba(255,255,255,0.06); }
+.gc-note { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+@media (prefers-reduced-motion: no-preference) { .gear-card .gear-glyph { transition: transform .35s ease; } .gear-card:hover .gear-glyph { transform: rotate(-8deg) scale(1.05); } }

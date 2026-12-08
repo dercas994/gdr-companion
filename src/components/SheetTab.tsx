@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from 'react'
+import { ArmorBadge, Burden, DamageBig, GearGlyph, RangeGauge, gearKind } from './GearArt'
+import { ROMAN } from './Rank'
 import type { Character, TraitKey } from '../lib/types'
 import { TRAITS } from '../lib/types'
 import { className, fname, ftext, getAncestry, getClass, getCommunity, getSubclass, IT, type Feature } from '../data'
@@ -80,18 +82,14 @@ export function SheetTab({ c, canEdit, canCreate = false, patch, onRoll, onDamag
         <h2>In uso</h2>
         <div className="gear">
           {weapons.map((w, i) => w && (
-            <div key={w.id} className={`gear-item ${w.id.startsWith('hb:') ? 'is-hb' : ''}`}>
-              <span className="gear-caselle">{beastW ? 'Forma Bestiale' : (i === 0 && getWeapon(d.primary_weapon_id, d) ? 'Arma primaria' : 'Arma secondaria')}</span>
-              <div className="gear-top">
-                <b>{w.name}</b>
-                {canEdit && !w.alts?.length && (
-                  <span className="gear-btns">
-                    <button className="btn btn-ghost small" onClick={() => onRoll(w.trait === 'spellcast' ? spell : (w.trait as TraitKey), { label: w.name })}>Attacca</button>
-                    {onDamage && weaponDamageSpec(w.damage, d.proficiency) && (
-                      <button className="btn btn-ghost small btn-dmg" onClick={() => onDamage({ label: w.name, ...weaponDamageSpec(w.damage, d.proficiency)! })}>Danno</button>
-                    )}
-                  </span>
-                )}
+            <div key={w.id} className={`gear-item gear-card ${w.id.startsWith('hb:') ? 'is-hb' : ''}`}>
+              <div className="gc-head">
+                <GearGlyph kind={w.id === 'beast' ? 'claw' : gearKind(w.name, (w as { name_en?: string }).name_en)} />
+                <div className="gc-title">
+                  <span className="gear-caselle">{beastW ? 'Forma Bestiale' : (i === 0 && getWeapon(d.primary_weapon_id, d) ? 'Arma primaria' : 'Arma secondaria')}{w.id.startsWith('hb:') ? ', homebrew' : (w as { tier?: number }).tier ? `, rango ${ROMAN[(w as { tier?: number }).tier!]}` : ''}</span>
+                  <b>{w.name}</b>
+                </div>
+                {w.id !== 'beast' && <Burden two={w.burden === 'Two-Handed'} />}
               </div>
               {weaponModes(w).map(m => {
                 const multi = (w.alts?.length ?? 0) > 0
@@ -101,22 +99,23 @@ export function SheetTab({ c, canEdit, canCreate = false, patch, onRoll, onDamag
                 const spec = modeDamageSpec(m, d.proficiency)
                 return (
                   <div key={m.key} className={`gear-mode ${multi ? 'multi' : ''}`}>
-                    <span className="gear-chips">
-                      {multi && <b className="mode-name">{m.key === 'main' ? (IT.range[m.range] ?? m.range) : m.name}</b>}
-                      <span className="gchip">{m.trait === 'spellcast' ? 'Incantesimo' : IT.traits[m.trait as TraitKey] ?? m.trait}</span>
-                      <span className="gchip">{IT.range[m.range] ?? m.range}</span>
-                      <span className="gchip dmg">{weaponDamage(m.damage, d.proficiency)}{m.extra ? ` +${m.extra.replace(/^\+/, '')}` : ''}</span>
-                      {m.key === 'main' && w.id !== 'beast' && <span className="gchip">{IT.burden[w.burden]}</span>}
+                    {multi && <b className="mode-name">{m.key === 'main' ? 'Normale' : m.name}</b>}
+                    <div className="gc-stats">
+                      <span className="gc-stat"><small>Tratto</small><b>{m.trait === 'spellcast' ? `${IT.traits[spell]}` : IT.traits[m.trait as TraitKey] ?? m.trait}</b>{m.trait === 'spellcast' && <em>incantesimo</em>}</span>
+                      <span className="gc-stat"><small>Portata</small><RangeGauge range={m.range} /></span>
+                      <span className="gc-stat dmg"><small>Danno</small><DamageBig text={`${weaponDamage(m.damage, d.proficiency)}`} />{m.extra && <em>+{m.extra.replace(/^\+/, '')}</em>}</span>
+                    </div>
+                    {(m.adv === -1 || cost) && <span className="gear-chips">
                       {m.adv === -1 && <span className="gchip warn">con svantaggio</span>}
                       {cost && <span className="gchip cost">costa {cost}</span>}
-                    </span>
-                    {canEdit && multi && (
+                    </span>}
+                    {canEdit && (multi || m.key === 'main') && (
                       <span className="gear-btns">
-                        <button className="btn btn-ghost small" disabled={!!blocked} title={blocked ?? undefined}
-                          onClick={() => onRoll(m.trait === 'spellcast' ? spell : (m.trait as TraitKey), { label, adv: m.adv, cost: { stress: m.stress, hope: m.hope } })}>
+                        <button className="btn btn-hope small" disabled={!!blocked} title={blocked ?? undefined}
+                          onClick={() => onRoll(m.trait === 'spellcast' ? spell : (m.trait as TraitKey), multi ? { label, adv: m.adv, cost: { stress: m.stress, hope: m.hope } } : { label: w.name })}>
                           Attacca{cost ? `, ${cost}` : ''}
                         </button>
-                        {onDamage && spec && <button className="btn btn-ghost small btn-dmg" onClick={() => onDamage({ label, ...spec })}>Danno</button>}
+                        {onDamage && spec && <button className="btn btn-ghost small btn-dmg" onClick={() => onDamage({ label, ...spec })}>Tira il danno</button>}
                       </span>
                     )}
                   </div>
@@ -130,14 +129,22 @@ export function SheetTab({ c, canEdit, canCreate = false, patch, onRoll, onDamag
             <EmptySlot label="Arma secondaria" note={getWeapon(d.primary_weapon_id, d)?.burden === 'Two-Handed' ? 'Mani occupate dall’arma a due mani' : undefined} />
           )}
           {armor ? (
-            <div className={`gear-item ${armor.id.startsWith('hb:') ? 'is-hb' : ''}`}>
-              <span className="gear-caselle">Armatura</span>
-              <div className="gear-top"><b>{armor.name}</b></div>
-              <span className="gear-chips">
-                <span className="gchip">Soglie {maj}/{sev}</span>
-                <span className="gchip">Armatura {armor.score}</span>
-                <span className="gchip muted">base {armor.thresholds[0]}/{armor.thresholds[1]}</span>
-              </span>
+            <div className={`gear-item gear-card armor-card ${armor.id.startsWith('hb:') ? 'is-hb' : ''}`}>
+              <div className="gc-head">
+                <ArmorBadge score={armor.score} />
+                <div className="gc-title">
+                  <span className="gear-caselle">Armatura{armor.id.startsWith('hb:') ? ', homebrew' : (armor as { tier?: number }).tier ? `, rango ${ROMAN[(armor as { tier?: number }).tier!]}` : ''}</span>
+                  <b>{armor.name}</b>
+                </div>
+              </div>
+              <div className="gc-thresholds" aria-label={`Soglie ${maj} e ${sev}`}>
+                <span className="t-min"><small>Minore</small><em>1 PF</em></span>
+                <b>{maj}</b>
+                <span className="t-maj"><small>Maggiore</small><em>2 PF</em></span>
+                <b>{sev}</b>
+                <span className="t-sev"><small>Grave</small><em>3 PF</em></span>
+              </div>
+              <p className="gc-note">Soglie già aumentate dal livello (armatura da sola {armor.thresholds[0]}/{armor.thresholds[1]}). Lo scudo indica le caselle Armatura.</p>
               {gearFeature(armor.id, armor.name, armor.feature_it || armor.feature || '')}
             </div>
           ) : <EmptySlot label="Armatura" note={`Senza armatura: soglie ${maj}/${sev}`} />}

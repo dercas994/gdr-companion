@@ -1,0 +1,113 @@
+/** Disegni per armi e armature: un glifo per famiglia d'arma, la portata a tacche, il danno in grande. */
+
+export type GearKind = 'sword' | 'dagger' | 'axe' | 'hammer' | 'spear' | 'scythe' | 'bow' | 'gun' | 'staff' | 'wand' | 'rune' | 'shield' | 'fist' | 'whip' | 'chakram' | 'wheel' | 'cloak' | 'claw' | 'armor'
+
+const RULES: [GearKind, RegExp][] = [
+  ['wheel', /wheelchair|carrozzina|sedia/i],
+  ['shield', /shield|buckler|scudo|brocchiere/i],
+  ['cloak', /cloak|mantello/i],
+  ['gun', /pistol|rifle|revolver|cannon|arquebus|blunderbuss|serpentine|gunblade|pistola|fucile|archibugio|trombone|cannone|rivoltella/i],
+  ['bow', /bow|arbalest|sling|arco|balestra|fionda/i],
+  ['scythe', /scythe|falce/i],
+  ['spear', /spear|lance|pike|halberd|polearm|javelin|corbin|dart|trident|lancia|picca|alabarda|giavellott|dardo|asta/i],
+  ['axe', /axe|labrys|hatchet|ascia|accetta|scure/i],
+  ['hammer', /hammer|mace|maul|flail|baton|shillelagh|pick|club|martello|mazza|mazzafrusto|piccone|randello|manganello/i],
+  ['dagger', /dagger|knife|knives|scalpel|razor|needle|pugnale|coltell|bisturi|rasoio|ago/i],
+  ['fist', /gauntlet|knuckle|gloves|grappler|vambrace|guant|tirapugni|bracciale/i],
+  ['claw', /claw|talon|artigl/i],
+  ['whip', /whip|rope|chain|wire|tendril|frusta|corda|catena|filo|viticcio/i],
+  ['chakram', /chakram|fan|star|bladeshards|ventaglio|stella/i],
+  ['wand', /wand|scepter|bacchetta|scettro/i],
+  ['staff', /staff|bastone|verga/i],
+  ['rune', /rune|ring|gem|orb|shard|bangle|lute|focus|anell|gemma|sfera|scheggia|liuto/i],
+  ['sword', /sword|blade|saber|sabre|katana|rapier|estoc|scimitar|cutlass|falchion|zweih|edge|spada|lama|sciabola|stocco|scimitarra/i],
+]
+
+export function gearKind(name: string, nameEn?: string): GearKind {
+  for (const [k, re] of RULES) if (re.test(nameEn ?? '') ) return k
+  for (const [k, re] of RULES) if (re.test(name)) return k
+  return 'sword'
+}
+
+const P: Record<GearKind, JSX.Element> = {
+  sword: <><path d="M26 6 L24.5 11.5 L13.5 22 L10 18.5 L20.5 7.5 Z" /><path d="M8.5 16.5 L15.5 23.5" /><path d="M11.5 20.5 L6.5 25.5" /><circle cx="5.5" cy="26.5" r="1.6" /></>,
+  dagger: <><path d="M23 9 L21.5 14 L15 20 L12 17 L18 10.5 Z" /><path d="M10.5 15.5 L16.5 21.5" /><path d="M13.5 18.5 L8.5 23.5" /><circle cx="7.5" cy="24.5" r="1.6" /></>,
+  axe: <><path d="M9 28 L21 6" /><path d="M17.5 9.5 Q26 4 28 13.5 Q22.5 12.5 19.5 15.5 Z" /></>,
+  hammer: <><path d="M9 28 L19 12" /><path d="M13.5 9.5 L21.5 4.5 L26.5 12.5 L18.5 17.5 Z" /></>,
+  spear: <><path d="M6 27 L21 12" /><path d="M19.5 12.5 L27 5 L24.5 15 Z" /><path d="M8.5 21.5 L11 24" /></>,
+  scythe: <><path d="M11 28 L20 5" /><path d="M19.5 6 Q9 3 4.5 12.5 Q11 8.5 18.5 10" /></>,
+  bow: <><path d="M10 4 Q25 16 10 28" /><path d="M10 4 L10 28" /><path d="M5 16 L25 16" /><path d="M22 13 L25 16 L22 19" /></>,
+  gun: <><path d="M5 11 H25 V15.5 H15 L13 24 H8.5 L10 15.5 H5 Z" /><path d="M25 12.5 H28" /><path d="M14 15.5 Q15 19 17.5 18.5" /></>,
+  staff: <><path d="M9 28 L19 9" /><circle cx="21" cy="7" r="3.6" /><path d="M21 3.4 V2 M24.6 7 H26 M18.5 4.5 L17.5 3.5" /></>,
+  wand: <><path d="M7 26 L19 14" /><path d="M23 5 V13 M19 9 H27" /><path d="M20.3 6.3 L25.7 11.7 M25.7 6.3 L20.3 11.7" opacity=".6" /></>,
+  rune: <><circle cx="16" cy="16" r="10" /><path d="M16 8.5 L11.5 16 L16 23.5 L20.5 16 Z" /><path d="M11.5 16 H20.5" /></>,
+  shield: <><path d="M16 4 L26 8 V15 C26 22 21.5 26 16 28 C10.5 26 6 22 6 15 V8 Z" /><path d="M16 9 V23 M10.5 14 H21.5" /></>,
+  fist: <><path d="M8.5 13 H23 a3 3 0 0 1 3 3 V20 a7 7 0 0 1 -7 7 H13.5 a6 6 0 0 1 -6 -6 V14 a1 1 0 0 1 1 -1 Z" /><path d="M12.5 13 V17.5 M16.5 13 V17.5 M20.5 13 V17.5" /><path d="M9 8 H23" opacity=".6" /></>,
+  claw: <><path d="M7 26 Q9 14 17 8" /><path d="M12 27 Q14 16 22 10" /><path d="M17 28 Q19 18 27 13" /></>,
+  whip: <><path d="M7 27 L11 21" /><path d="M11 21 Q27 23 24.5 11 Q22 4 13 8.5" /></>,
+  chakram: <><circle cx="16" cy="16" r="9" /><circle cx="16" cy="16" r="4" /><path d="M16 3 V7 M16 25 V29 M3 16 H7 M25 16 H29" /></>,
+  wheel: <><circle cx="15" cy="17" r="9.5" /><path d="M15 7.5 V26.5 M5.5 17 H24.5 M8.3 10.3 L21.7 23.7 M21.7 10.3 L8.3 23.7" opacity=".7" /><path d="M24.5 17 L28 27" /></>,
+  cloak: <><path d="M11 5 H21 L26 27 Q16 24 6 27 Z" /><path d="M13 5 Q16 11 19 5" /></>,
+  armor: <><path d="M10 5 L16 8 L22 5 L27 9 L24 15 V27 H8 V15 L5 9 Z" /><path d="M16 8 V27" opacity=".6" /></>,
+}
+
+/** Medaglione con il glifo della famiglia d'arma. */
+export function GearGlyph({ kind, className = '' }: { kind: GearKind; className?: string }) {
+  return (
+    <span className={`gear-glyph g-${kind} ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{P[kind]}</svg>
+    </span>
+  )
+}
+
+const RANGES = ['Melee', 'Very Close', 'Close', 'Far', 'Very Far'] as const
+const RANGE_IT: Record<string, string> = { Melee: 'Mischia', 'Very Close': 'Prossima', Close: 'Ravvicinata', Far: 'Lontana', 'Very Far': 'Remota' }
+
+/** Portata a cinque tacche: Mischia, Prossima, Ravvicinata, Lontana, Remota. */
+export function RangeGauge({ range }: { range: string }) {
+  const n = RANGES.indexOf(range as typeof RANGES[number])
+  return (
+    <span className="range-gauge" title={RANGE_IT[range] ?? range}>
+      <span className="rg-bars" aria-hidden="true">{RANGES.map((_, i) => <i key={i} className={i <= n ? 'on' : ''} />)}</span>
+      <span className="rg-label">{RANGE_IT[range] ?? range}</span>
+    </span>
+  )
+}
+
+/** Danno in grande: "2d8+3" e il tipo (fisico o magico). */
+export function DamageBig({ text }: { text: string }) {
+  const m = /^(\S+)\s*(.*)$/.exec(text.trim())
+  const dice = m?.[1] ?? text
+  const type = (m?.[2] ?? '').trim()
+  const mag = /mag/.test(type) && !/fis/.test(type)
+  const both = /fis\/mag/.test(type)
+  return (
+    <span className={`dmg-big ${both ? 'both' : mag ? 'mag' : 'phy'}`}>
+      <b>{dice}</b>
+      <small>{both ? 'fisico o magico' : mag ? 'magico' : type ? 'fisico' : ''}</small>
+    </span>
+  )
+}
+
+/** Mani occupate: una o due. */
+export function Burden({ two }: { two: boolean }) {
+  return (
+    <span className="burden" title={two ? 'Due mani' : 'Una mano'}>
+      <svg viewBox="0 0 20 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M2 14 V7 a1.3 1.3 0 0 1 2.6 0 V9 M4.6 9 V4 a1.3 1.3 0 0 1 2.6 0 V9 M7.2 8.5 V5.5 a1.3 1.3 0 0 1 2.6 0 V11 Q9.8 14 7 14 H4" opacity={1} />
+        {two && <path d="M18 14 V7 a1.3 1.3 0 0 0 -2.6 0 V9 M15.4 9 V4 a1.3 1.3 0 0 0 -2.6 0 V9 M12.8 8.5 V5.5 a1.3 1.3 0 0 0 -1 -1.2" />}
+      </svg>
+      {two ? 'Due mani' : 'Una mano'}
+    </span>
+  )
+}
+
+/** Scudo con il punteggio d'armatura dentro. */
+export function ArmorBadge({ score }: { score: number }) {
+  return (
+    <span className="armor-badge" aria-label={`Punteggio armatura ${score}`}>
+      <svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 L37 8 V21 C37 33 29 40 20 44 C11 40 3 33 3 21 V8 Z" /></svg>
+      <b>{score}</b>
+    </span>
+  )
+}
