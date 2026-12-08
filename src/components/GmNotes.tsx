@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { prepareImage } from '../lib/image'
 import type { Backend, GmNote, GmNoteKind } from '../lib/types'
 import { Spinner, useToast } from './ui'
 import { Generators } from './Generators'
@@ -86,7 +87,8 @@ export function GmNotes({ be, campaignId, game = 'daggerheart' }: { be: Backend;
         {list.map(n => open === n.id
           ? <NoteEditor key={n.id} be={be} campaignId={campaignId} note={n} onChange={update} onClose={() => setOpen(null)} onDelete={() => remove(n)} />
           : (
-            <button key={n.id} type="button" className={`gn-card k-${n.kind} ${n.pinned ? 'pinned' : ''}`} onClick={() => setOpen(n.id)}>
+            <button key={n.id} type="button" className={`gn-card k-${n.kind} ${n.pinned ? 'pinned' : ''} ${n.image_url ? 'has-img' : ''}`} onClick={() => setOpen(n.id)}>
+              {n.image_url && <img className="gn-thumb" src={n.image_url} alt="" loading="lazy" />}
               <span className="gn-kind">{[NOTE_KIND[n.kind].name, n.pinned && 'fissato', n.shared && 'nel Mondo'].filter(Boolean).join(', ')}</span>
               <b>{n.title || <em>Senza titolo</em>}</b>
               {n.body && <span className="gn-snip">{n.body.replace(/@\[([^\]]+)\]/g, '$1').slice(0, 140)}{n.body.length > 140 ? '…' : ''}</span>}
@@ -116,7 +118,7 @@ function NoteEditor({ be, campaignId, note, onChange, onClose, onDelete }: {
     const x = latest.current
     setState('saving')
     try {
-      const saved = await be.saveGmNote(campaignId, { id: x.id, kind: x.kind, title: x.title, body: x.body, pinned: x.pinned, shared: !!x.shared, secret: x.secret ?? '' })
+      const saved = await be.saveGmNote(campaignId, { id: x.id, kind: x.kind, title: x.title, body: x.body, pinned: x.pinned, shared: !!x.shared, secret: x.secret ?? '', image_url: x.image_url ?? null })
       onChange(saved)
       // il nome o la visibilità cambiano cosa si può menzionare
       const key = `${saved.title}|${saved.shared}|${saved.kind}`
@@ -147,6 +149,7 @@ function NoteEditor({ be, campaignId, note, onChange, onClose, onDelete }: {
         <span className={`gn-state ${state}`} aria-live="polite">{state === 'saved' ? 'Salvato' : state === 'saving' ? 'Salvataggio…' : 'Modificato'}</span>
       </div>
       <input className="gn-title" value={n.title} maxLength={120} placeholder={k.title} onChange={e => edit({ title: e.target.value })} autoFocus={!n.title} aria-label="Titolo" />
+      <NoteImage be={be} campaignId={campaignId} url={n.image_url} onChange={image_url => edit({ image_url }, true)} />
       {n.shared && <p className="hint gn-world-hint">Questa pagina la vedono anche i giocatori nel Mondo. Quello che vuoi tenere per te scrivilo sotto, in Segreti.</p>}
       <MentionArea areaRef={area} className="gn-body" value={n.body} maxLength={20000} placeholder={`${k.body}\nScrivi @ per collegare un PNG, un luogo, un personaggio o un avversario.`} onValue={v => edit({ body: v })} aria-label="Testo" />
       {n.shared && <>
@@ -159,6 +162,33 @@ function NoteEditor({ be, campaignId, note, onChange, onClose, onDelete }: {
         <button className="btn btn-danger small" onClick={onDelete}>Elimina</button>
       </div>
     </article>
+  )
+}
+
+/** Immagine di un appunto (la vedono anche i giocatori se la pagina è nel Mondo). */
+function NoteImage({ be, campaignId, url, onChange }: { be: Backend; campaignId: string; url?: string | null; onChange: (u: string | null) => void }) {
+  const toast = useToast()
+  const [busy, setBusy] = useState(false)
+  async function choose(f?: File | null) {
+    if (!f) return
+    setBusy(true)
+    try {
+      const blob = await prepareImage(f, 1200, 0.85)
+      onChange(await be.uploadMedia(campaignId, blob, `pagina.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`))
+    } catch (e) { toast({ text: e instanceof Error ? e.message : String(e), tone: 'error' }) }
+    finally { setBusy(false) }
+  }
+  return (
+    <div className={`gn-image ${url ? 'set' : ''}`}>
+      {url && <img src={url} alt="" />}
+      <div className="btn-row">
+        <label className={`btn btn-ghost small ${busy ? 'busy' : ''}`}>
+          {busy ? 'Caricamento…' : url ? 'Cambia immagine' : 'Aggiungi un’immagine'}
+          <input type="file" accept="image/*" hidden disabled={busy} onChange={e => { choose(e.target.files?.[0]); e.target.value = '' }} />
+        </label>
+        {url && <button className="btn btn-ghost small" onClick={() => onChange(null)}>Togli</button>}
+      </div>
+    </div>
   )
 }
 

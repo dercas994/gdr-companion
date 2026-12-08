@@ -2867,3 +2867,16 @@ body.screen-mode { overflow: hidden; background: #07060d; }
 .hero-monogram .class-sigil { position: absolute; right: -4px; bottom: -4px; padding: 5px; border-radius: 50%; background: var(--dusk); color: var(--hope-glow); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c1) 60%, transparent); width: 30px; height: 30px; }
 .class-medal { display: inline-grid; place-items: center; width: 38px; height: 38px; margin-right: 0.55rem; vertical-align: middle; border-radius: 50%; color: #fff;
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c1) 75%, #fff 10%), color-mix(in srgb, var(--c2) 65%, #000) 85%); box-shadow: 0 0 0 1px rgba(255,255,255,0.25); }
+
+/* ---------- copertine ---------- */
+.camp-card.has-cover { position: relative; isolation: isolate; overflow: hidden; }
+.camp-card.has-cover::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(14,11,22,0.92) 0%, rgba(14,11,22,0.7) 45%, rgba(14,11,22,0.25) 100%), var(--cover) center / cover no-repeat; transition: transform .6s ease; }
+.camp-card.has-cover:hover::before { transform: scale(1.04); }
+.cover-preview { height: 110px; border-radius: 12px; background: center / cover no-repeat; margin-bottom: 0.5rem; border: 1px solid var(--line); }
+.gn-image { display: grid; gap: 0.4rem; margin: 0.2rem 0 0.4rem; }
+.gn-image img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.gn-card.has-img { position: relative; padding-top: 0; overflow: hidden; }
+.gn-thumb { display: block; width: calc(100% + 1.8rem); max-width: none; height: 96px; object-fit: cover; margin: 0 -0.9rem 0.4rem; }
+.world-card.has-img { padding-top: 0; overflow: hidden; }
+.world-card img { width: calc(100% + 1.7rem); height: 110px; object-fit: cover; margin: 0 -0.85rem 0.3rem; }
+.mention-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; margin: -0.2rem 0 0.8rem; border: 1px solid var(--line); }

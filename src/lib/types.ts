@@ -23,6 +23,8 @@ export interface Campaign {
   hidden_tabs?: string[]
   /** Logo caricato dal master; senza, si usa lo stemma generato dal nome. */
   logo_url?: string | null
+  /** Immagine di copertina (card nella pagina del gioco). */
+  cover_url?: string | null
   /** Archiviata dal master: resta visibile ma fuori dalle campagne attive. */
   archived_at?: string | null
   /** atmosfera grafica scelta dal master (Daggerheart) */
@@ -434,9 +436,11 @@ export interface GmNote { id: string; campaign_id: string; kind: GmNoteKind; tit
   /** Pagina del Mondo: la vedono anche i giocatori (solo titolo e testo). */
   shared?: boolean
   /** Parte segreta, solo del master. */
-  secret?: string }
+  secret?: string
+  /** Immagine della pagina. */
+  image_url?: string | null }
 /** Pagina del Mondo come la vedono i giocatori. */
-export interface WorldPage { id: string; kind: GmNoteKind; title: string; body: string; updated_at: string }
+export interface WorldPage { id: string; kind: GmNoteKind; title: string; body: string; image_url?: string | null; updated_at: string }
 
 export interface DemoStatus { open: boolean; epoch: number }
 
@@ -485,7 +489,7 @@ export interface Backend {
   /** Contenitore delle schede personali dell'utente (lo crea al primo uso). */
   soloCampaign(game?: 'daggerheart' | 'wildsea' | 'totem' | 'kob'): Promise<Campaign>
   getCampaign(id: string): Promise<Campaign>
-  updateCampaign(id: string, patch: Partial<Pick<Campaign, 'name' | 'description' | 'fear' | 'logo_url' | 'archived_at' | 'theme'>>): Promise<void>
+  updateCampaign(id: string, patch: Partial<Pick<Campaign, 'name' | 'description' | 'fear' | 'logo_url' | 'cover_url' | 'archived_at' | 'theme'>>): Promise<void>
   /** Il giocatore lascia la campagna (i suoi personaggi restano al master). */
   /** Lascia la campagna: i PG tornano tra le schede personali (ne restituisce quanti), al master resta una copia come PNG. */
   leaveCampaign(id: string): Promise<number>
@@ -536,7 +540,7 @@ export interface Backend {
   listGameContent(game: string, kind?: string): Promise<{ kind: string; id: string; data: any }[]>
   /** Appunti del master (solo master). */
   listGmNotes(campaignId: string): Promise<GmNote[]>
-  saveGmNote(campaignId: string, n: Partial<Pick<GmNote, 'id' | 'kind' | 'title' | 'body' | 'pinned' | 'shared' | 'secret'>>): Promise<GmNote>
+  saveGmNote(campaignId: string, n: Partial<Pick<GmNote, 'id' | 'kind' | 'title' | 'body' | 'pinned' | 'shared' | 'secret' | 'image_url'>>): Promise<GmNote>
   listWorldPages(campaignId: string): Promise<WorldPage[]>
   deleteGmNote(id: string): Promise<void>
   /** Date proposte e confermate da poco a venire (le passate da più di 6 ore restano fuori). */

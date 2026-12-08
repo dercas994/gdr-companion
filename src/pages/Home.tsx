@@ -173,7 +173,7 @@ function FearPips({ n }: { n: number }) {
 function CampaignCard({ c, i, ws, next }: { c: CampaignWithRole; i: number; ws?: boolean; next?: string }) {
   return (
     <li style={{ ['--i' as string]: i }}>
-      <a className={`camp-card ${c.role}`} href={`#/c/${c.id}`}>
+      <a className={`camp-card ${c.role} ${c.cover_url ? 'has-cover' : ''}`} href={`#/c/${c.id}`} style={c.cover_url ? { ['--cover' as string]: `url("${c.cover_url}")` } : undefined}>
         <CampaignCrest name={c.name} logo={c.logo_url} />
         <span className="camp-body">
           <span className="camp-name">{c.name}</span>

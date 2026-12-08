@@ -149,7 +149,7 @@ export function WsCampaignPage({ id, tab: rawTab }: { id: string; tab: CampaignT
       )}
       {isGm && <CampaignSettings open={settings} onClose={() => setSettings(false)} campaignId={id} home="/ws"
         name={campaign.name} description={campaign.description} members={members} inviteCode={campaign.invite_code} game="wildsea"
-        logo={campaign.logo_url} patchCampaign={live.patchCampaign} archived={campaign.archived_at}
+        logo={campaign.logo_url} cover={campaign.cover_url} patchCampaign={live.patchCampaign} archived={campaign.archived_at}
         hiddenTabs={campaign.hidden_tabs ?? []} tabs={Object.keys(TAB_LABEL) as CampaignTab[]} />}
     </>
   )

@@ -399,7 +399,7 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       return (data ?? []) as GmNote[]
     },
     async listWorldPages(campaignId) {
-      const { data, error } = await sb.rpc('world_pages', { p_campaign: campaignId })
+      const { data, error } = await sb.rpc('world_pages_v2', { p_campaign: campaignId })
       fail(error)
       return (data ?? []) as WorldPage[]
     },

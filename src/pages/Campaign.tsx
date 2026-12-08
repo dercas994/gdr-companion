@@ -185,7 +185,7 @@ export function CampaignPage({ id, tab }: { id: string; tab: CampaignTab }) {
       }} />}
       {isGm && <CampaignSettings open={settings} onClose={() => setSettings(false)} campaignId={id}
         name={campaign.name} description={campaign.description} members={members} inviteCode={campaign.invite_code} game="daggerheart"
-        logo={campaign.logo_url} theme={campaign.theme ?? ''} patchCampaign={live.patchCampaign} archived={campaign.archived_at}
+        logo={campaign.logo_url} cover={campaign.cover_url} theme={campaign.theme ?? ''} patchCampaign={live.patchCampaign} archived={campaign.archived_at}
         hiddenTabs={campaign.hidden_tabs ?? []} tabs={Object.keys(TAB_LABEL) as CampaignTab[]} />}
     </>
   )
@@ -208,11 +208,11 @@ export function InviteCode({ code, game }: { code: string; game?: string }) {
   )
 }
 
-export function CampaignSettings({ open, onClose, campaignId, name, description, members, logo, patchCampaign, home = '/dh', archived, theme, inviteCode, game, hiddenTabs = [], tabs = [] }: {
+export function CampaignSettings({ open, onClose, campaignId, name, description, members, logo, cover, patchCampaign, home = '/dh', archived, theme, inviteCode, game, hiddenTabs = [], tabs = [] }: {
   hiddenTabs?: string[]; tabs?: CampaignTab[]
   theme?: string; archived?: string | null; home?: string; open: boolean; onClose: () => void; campaignId: string; name: string; description: string; members: Member[]
   inviteCode: string; game?: string
-  logo?: string | null; patchCampaign: (p: Partial<Campaign>) => Promise<void>
+  logo?: string | null; cover?: string | null; patchCampaign: (p: Partial<Campaign>) => Promise<void>
 }) {
   const { be } = useApp()
   const [n, setN] = useState(name)
@@ -280,6 +280,7 @@ export function CampaignSettings({ open, onClose, campaignId, name, description,
       <label className="field"><span>Premessa</span><textarea rows={3} value={d} onChange={e => setD(e.target.value)} /></label>
       <button className="btn btn-primary" disabled={save.busy} onClick={async () => { await save.run(() => be.updateCampaign(campaignId, { name: n.trim(), description: d.trim() })); onClose() }}>Salva</button>
       <LogoPicker campaignId={campaignId} name={n || name} logo={logo} patchCampaign={patchCampaign} />
+      <CoverPicker campaignId={campaignId} cover={cover} patchCampaign={patchCampaign} />
       {theme !== undefined && <>
         <p className="field-title">Atmosfera</p>
         <p className="hint">Cambia sfondo e dettagli delle pagine di questa campagna, per tutti.</p>
@@ -303,6 +304,36 @@ export function CampaignSettings({ open, onClose, campaignId, name, description,
       <button className="btn btn-danger" disabled={confirm !== name || save.busy}
         onClick={async () => { await save.run(() => be.deleteCampaign(campaignId)); go(home) }}>Elimina definitivamente</button>
     </Sheet>
+  )
+}
+
+/** Copertina della campagna: sfondo della sua card nella pagina del gioco. */
+function CoverPicker({ campaignId, cover, patchCampaign }: { campaignId: string; cover?: string | null; patchCampaign: (p: Partial<Campaign>) => Promise<void> }) {
+  const { be } = useApp()
+  const toast = useToast()
+  const up = useAsync()
+  async function choose(f?: File | null) {
+    if (!f) return
+    const url = await up.run(async () => {
+      const blob = await prepareImage(f, 1400, 0.85)
+      return be.uploadMedia(campaignId, blob, `copertina.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`)
+    })
+    if (url) { await patchCampaign({ cover_url: url }).catch(e => toast({ text: e.message, tone: 'error' })); toast({ text: 'Copertina aggiornata' }) }
+  }
+  return (
+    <>
+      <p className="field-title">Copertina</p>
+      {cover && <div className="cover-preview" style={{ backgroundImage: `url("${cover}")` }} />}
+      <div className="btn-row">
+        <label className={`btn btn-ghost small ${up.busy ? 'busy' : ''}`}>
+          {up.busy ? 'Caricamento…' : cover ? 'Cambia copertina' : 'Carica una copertina'}
+          <input type="file" accept="image/*" hidden disabled={up.busy} onChange={e => { choose(e.target.files?.[0]); e.target.value = '' }} />
+        </label>
+        {cover && <button className="btn btn-ghost small" onClick={() => patchCampaign({ cover_url: null }).catch(e => toast({ text: e.message, tone: 'error' }))}>Togli</button>}
+      </div>
+      <p className="hint">Fa da sfondo alla card della campagna nella pagina del gioco. Meglio un’immagine orizzontale: un paesaggio, una mappa, un’illustrazione.</p>
+      <ErrorLine error={up.error} />
+    </>
   )
 }
 

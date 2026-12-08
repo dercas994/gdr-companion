@@ -2533,3 +2533,18 @@ $$;
 revoke all on function public.world_pages(uuid) from public, anon;
 grant execute on function public.world_pages(uuid) to authenticated;
 notify pgrst, 'reload schema';
+
+-- Copertine: campagna (pagina del gioco) e pagine del Mondo
+alter table public.campaigns add column if not exists cover_url text;
+alter table public.gm_notes add column if not exists image_url text;
+create or replace function public.world_pages_v2(p_campaign uuid)
+returns table(id uuid, kind text, title text, body text, image_url text, updated_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select n.id, n.kind, n.title, n.body, n.image_url, n.updated_at
+  from gm_notes n
+  where n.campaign_id = p_campaign and n.shared and is_member(p_campaign)
+  order by n.title
+$$;
+revoke all on function public.world_pages_v2(uuid) from public, anon;
+grant execute on function public.world_pages_v2(uuid) to authenticated;
+notify pgrst, 'reload schema';

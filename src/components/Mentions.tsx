@@ -58,6 +58,7 @@ export function MentionsProvider({ campaignId, gm, game = 'daggerheart', childre
 function MentionSheet({ e, back, onBack, onClose, gm }: { e: Entry; back: boolean; onBack: () => void; onClose: () => void; gm: boolean }) {
   return (
     <Sheet open onClose={onClose} title={e.name} wide={e.k === 'avversario'}>
+      {e.k === 'pagina' && e.page.image_url && <img className="mention-img" src={e.page.image_url} alt="" />}
       <p className="mention-kind">{KLABEL(e)}{e.k === 'pagina' && gm && ('shared' in e.page) && (e.page.shared ? ', nel Mondo' : ', solo tuo')}</p>
       {e.k === 'pagina' && <>
         {e.page.body ? <RichText text={e.page.body} /> : <p className="empty">Pagina ancora vuota.</p>}
@@ -183,7 +184,8 @@ export function WorldPages({ campaignId }: { campaignId: string }) {
           <h3>{NOTE_KIND[k]?.many ?? 'Pagine'}</h3>
           <div className="world-grid">
             {shown.filter(p => p.page.kind === k).map(p => (
-              <button key={p.page.id} type="button" className={`world-card k-${k}`} onClick={() => m!.open(p.name)}>
+              <button key={p.page.id} type="button" className={`world-card k-${k} ${p.page.image_url ? 'has-img' : ''}`} onClick={() => m!.open(p.name)}>
+                {p.page.image_url && <img src={p.page.image_url} alt="" loading="lazy" />}
                 <b>{p.name}</b>
                 {p.page.body && <span>{p.page.body.replace(/@\[([^\]]+)\]/g, '$1').slice(0, 110)}{p.page.body.length > 110 ? '…' : ''}</span>}
               </button>
