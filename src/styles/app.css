@@ -2961,3 +2961,8 @@ body.quake .char-page { animation: quake 0.6s cubic-bezier(.36,.07,.19,.97); }
 .spot-chip:disabled { cursor: default; opacity: 1; }
 .spot-chip:disabled:hover { transform: none; }
 .spot-chip:disabled:not(.on):hover { border-color: var(--line); }
+.gc-side { display: grid; justify-items: end; gap: 0.35rem; }
+.gc-armor { display: inline-flex; align-items: center; gap: 0.35rem; --gc: #A9B7C9; }
+.gc-armor .armor-badge { width: 32px; height: 37px; }
+.gc-armor .armor-badge b { font-size: 0.95rem; }
+.gc-armor small { font-size: 0.75rem; color: var(--muted); }

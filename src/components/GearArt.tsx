@@ -4,7 +4,7 @@ export type GearKind = 'sword' | 'dagger' | 'axe' | 'hammer' | 'spear' | 'scythe
 
 const RULES: [GearKind, RegExp][] = [
   ['wheel', /wheelchair|carrozzina|sedia/i],
-  ['shield', /shield|buckler|scudo|brocchiere/i],
+  ['shield', /shield|buckler|aegis|scudo|brocchiere|egida|targa|pavese|rotella/i],
   ['cloak', /cloak|mantello/i],
   ['gun', /pistol|rifle|revolver|cannon|arquebus|blunderbuss|serpentine|gunblade|pistola|fucile|archibugio|trombone|cannone|rivoltella/i],
   ['bow', /bow|arbalest|sling|arco|balestra|fionda/i],
@@ -148,11 +148,11 @@ export function Burden({ two }: { two: boolean }) {
 }
 
 /** Scudo con il punteggio d'armatura dentro. */
-export function ArmorBadge({ score }: { score: number }) {
+export function ArmorBadge({ score, plus }: { score: number; plus?: boolean }) {
   return (
-    <span className="armor-badge" aria-label={`Punteggio armatura ${score}`}>
+    <span className={`armor-badge ${plus ? 'plus' : ''}`} aria-label={plus ? `${score > 0 ? '+' : ''}${score} al Punteggio Armatura` : `Punteggio armatura ${score}`}>
       <svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 L37 8 V21 C37 33 29 40 20 44 C11 40 3 33 3 21 V8 Z" /></svg>
-      <b>{score}</b>
+      <b>{plus && score > 0 ? `+${score}` : score}</b>
     </span>
   )
 }

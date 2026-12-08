@@ -6,7 +6,7 @@ import { ROMAN } from './Rank'
 import type { Character, TraitKey } from '../lib/types'
 import { TRAITS } from '../lib/types'
 import { className, fname, ftext, getAncestry, getClass, getCommunity, getSubclass, IT, type Feature } from '../data'
-import { ancestryFeatures, fmt, getArmor, getWeapon, spellcastTrait, thresholds, traitValue, weaponDamage, weaponDamageSpec, weaponModes, modeDamageSpec } from '../lib/rules'
+import { ancestryFeatures, fmt, getArmor, getWeapon, spellcastTrait, thresholds, traitValue, weaponArmorBonus, weaponDamage, weaponDamageSpec, weaponModes, modeDamageSpec } from '../lib/rules'
 import type { DicePreset } from './DiceSheet'
 import { FeatureList } from './CardView'
 import { ErrorLine, Sheet, Stepper, useAsync, useToast } from './ui'
@@ -85,12 +85,15 @@ export function SheetTab({ c, canEdit, canCreate = false, patch, onRoll, onDamag
           {weapons.map((w, i) => w && (
             <div key={w.id} className={`gear-item gear-card ${w.id.startsWith('hb:') ? 'is-hb' : ''}`}>
               <div className="gc-head">
-                <GearGlyph kind={w.id === 'beast' ? 'claw' : gearKind(w.name, (w as { name_en?: string }).name_en)} />
+                <GearGlyph kind={w.id === 'beast' ? 'claw' : weaponArmorBonus(d, w.id) > 0 ? 'shield' : gearKind(w.name, (w as { name_en?: string }).name_en)} />
                 <div className="gc-title">
                   <span className="gear-caselle">{beastW ? 'Forma Bestiale' : (i === 0 && getWeapon(d.primary_weapon_id, d) ? 'Arma primaria' : 'Arma secondaria')}{w.id.startsWith('hb:') ? ', homebrew' : (w as { tier?: number }).tier ? `, rango ${ROMAN[(w as { tier?: number }).tier!]}` : ''}</span>
                   <b>{w.name}</b>
                 </div>
-                {w.id !== 'beast' && <Burden two={w.burden === 'Two-Handed'} />}
+                <span className="gc-side">
+                  {weaponArmorBonus(d, w.id) !== 0 && <span className="gc-armor" title="Si somma al Punteggio Armatura finché lo impugni"><ArmorBadge score={weaponArmorBonus(d, w.id)} plus /><small>Armatura</small></span>}
+                  {w.id !== 'beast' && <Burden two={w.burden === 'Two-Handed'} />}
+                </span>
               </div>
               {weaponModes(w).map(m => {
                 const multi = (w.alts?.length ?? 0) > 0

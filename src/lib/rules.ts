@@ -132,7 +132,7 @@ export const TRAIT_ARRAY = [2, 1, 1, 0, 0, -1]
 export const tierOf = (level: number) => (level <= 1 ? 1 : level <= 4 ? 2 : level <= 7 ? 3 : 4)
 
 /** Modificatori di evasione/tratti dati dalle caratteristiche di armi e armature ("−1 to Evasion" ecc.). */
-function featureMods(text: string) {
+export function featureMods(text: string) {
   const mods: Partial<Record<TraitKey | 'evasion' | 'armor' | 'thresholds', number>> = {}
   const re = /([+−-]\d+) to (Evasion|Agility|Strength|Finesse|Instinct|Presence|Knowledge|Armor Score|damage thresholds|all character traits and Evasion)/gi
   let m: RegExpExecArray | null
@@ -148,6 +148,13 @@ function featureMods(text: string) {
     } else mods[what as TraitKey] = (mods[what as TraitKey] ?? 0) + n
   }
   return mods
+}
+
+/** Punteggio Armatura che un'arma (di solito uno scudo) aggiunge quando è impugnata. */
+export function weaponArmorBonus(d: SheetData, id: string | null | undefined) {
+  if (!id) return 0
+  if (id.startsWith(HB)) return d.homebrew?.find(h => HB + h.id === id)?.mods?.armor ?? 0
+  return featureMods(getWeapon(id, d)?.feature ?? '').armor ?? 0
 }
 
 export function equipmentMods(d: SheetData) {
