@@ -35,7 +35,8 @@ export function Backpack({ text, gold, canEdit, onText, onGold, extra, extraCoun
   )
 }
 
-const goldLine = (g: Gold) => GOLD.filter(([k]) => g[k]).map(([k, l]) => `${g[k]} ${g[k] === 1 ? l.slice(0, -1).replace(/i$/, 'o').replace(/at$/, 'ata') : l.toLowerCase()}`).join(', ')
+const ONE: Record<keyof Gold, string> = { handfuls: 'manciata', bags: 'sacco', chests: 'forziere' }
+const goldLine = (g: Gold) => GOLD.filter(([k]) => g[k]).map(([k, l]) => `${g[k]} ${g[k] === 1 ? ONE[k] : l.toLowerCase()}`).join(', ')
 
 function PackSheet({ items, gold, canEdit, onClose, onItems, onGold, extra, addButtons }: {
   items: PackItem[]; gold: Gold; canEdit: boolean; onClose: () => void

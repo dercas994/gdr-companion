@@ -13,6 +13,7 @@ import { CARDS_A } from './cards/a'
 import { CARDS_B } from './cards/b'
 import { CARDS_C } from './cards/c'
 import { CLASS_FEATURES } from './cards/classes'
+import { ORIGIN_FEATURES } from './cards/origins'
 import { hbCardDef } from './hbAbilities'
 import { beastFeature } from './beast'
 
@@ -102,7 +103,7 @@ export function unstoppable(c: Character) {
   return v > 0 ? { value: v, max: c.level >= 5 ? 6 : 4 } : null
 }
 
-const RAW: Record<string, CardAction[] | CardDef> = { ...CARDS_A, ...CARDS_B, ...CARDS_C, ...CLASS_FEATURES }
+const RAW: Record<string, CardAction[] | CardDef> = { ...ORIGIN_FEATURES, ...CARDS_A, ...CARDS_B, ...CARDS_C, ...CLASS_FEATURES }
 
 export function cardDef(id: string, d?: SheetData): CardDef | null {
   if (id.startsWith('hbab:')) return hbCardDef(d, id)
