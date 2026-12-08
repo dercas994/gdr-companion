@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { StudentCard } from '../components/kob/StudentCard'
 import { GearGlyph } from '../components/GearArt'
 import { TabsNav } from '../components/TabsNav'
 import { useApp } from '../App'
@@ -198,13 +199,7 @@ export function KbCharacterPage({ id }: { id: string }) {
     <div className="char-page kb-char" style={accentVars(s)}>
       <TopBar game="kob" title={live.campaign.name} back={back} right={canEdit && <button className="btn btn-ghost small" onClick={() => setEditing(true)}>Modifica</button>} />
       <main className="page kb-sheet">
-        <header className="kb-sheet-head">
-          <Avatar url={s.portrait_url} name={c.name} accent={s.accent} accent2={s.accent2} size={84} />
-          <div>
-            <h1 className="char-name">{c.name}</h1>
-            <p className="char-line">{[s.tipo, g?.name].filter(Boolean).join(' · ')}{s.pronomi ? ` · ${s.pronomi}` : ''}{s.eta ? ` · ${s.eta} anni` : ''}</p>
-          </div>
-        </header>
+        <StudentCard campaignId={campaignId} name={c.name} s={s} grado={g?.name} id={c.id} />
 
         <section className="kb-tokens-bar">
           <div className="kb-tokens">

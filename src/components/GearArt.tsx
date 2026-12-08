@@ -49,7 +49,7 @@ export function gearKind(name: string, nameEn?: string): GearKind {
   return 'sword'
 }
 
-const P: Record<GearKind, JSX.Element> = {
+export const GLYPHS: Record<GearKind, JSX.Element> = {
   sword: <><path d="M26 6 L24.5 11.5 L13.5 22 L10 18.5 L20.5 7.5 Z" /><path d="M8.5 16.5 L15.5 23.5" /><path d="M11.5 20.5 L6.5 25.5" /><circle cx="5.5" cy="26.5" r="1.6" /></>,
   dagger: <><path d="M23 9 L21.5 14 L15 20 L12 17 L18 10.5 Z" /><path d="M10.5 15.5 L16.5 21.5" /><path d="M13.5 18.5 L8.5 23.5" /><circle cx="7.5" cy="24.5" r="1.6" /></>,
   axe: <><path d="M9 28 L21 6" /><path d="M17.5 9.5 Q26 4 28 13.5 Q22.5 12.5 19.5 15.5 Z" /></>,
@@ -99,7 +99,7 @@ const P: Record<GearKind, JSX.Element> = {
 export function GearGlyph({ kind, className = '' }: { kind: GearKind; className?: string }) {
   return (
     <span className={`gear-glyph g-${kind} ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{P[kind]}</svg>
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{GLYPHS[kind]}</svg>
     </span>
   )
 }

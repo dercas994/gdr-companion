@@ -354,3 +354,26 @@ li.l-unk, .kb-ans.l-unk { border-left-color: #7C93D6; }
 .kb-relic span { font-family: var(--f-hand); font-size: 1.05rem; }
 .kb-relic em { font-style: normal; font-size: 0.82rem; color: var(--hope-glow); }
 .kb-relic em:empty { display: none; }
+
+/* ---------- tessera dello studente ---------- */
+.kb-student { position: relative; overflow: hidden; margin: 0.4rem 0 1rem; border-radius: 16px; color: #2A1B04;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,0.55), transparent 55%), linear-gradient(160deg, #F3E6C4, #E4CF9C);
+  box-shadow: 0 0 0 1px rgba(122, 90, 30, 0.6), 0 14px 30px -12px rgba(0,0,0,0.6); }
+.kb-student::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(115deg, rgba(122,90,30,0.05) 0 2px, transparent 2px 7px); }
+.kbs-top { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.9rem; background: linear-gradient(90deg, #3B2A5C, #5B3D7A); color: #F6E7B8; }
+.kbs-top b { display: block; font-family: var(--f-display); font-size: 1.05rem; line-height: 1.15; }
+.kbs-top small { font-size: 0.74rem; opacity: 0.8; }
+.kbs-body { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem; padding: 0.8rem 0.9rem 0.4rem; align-items: start; }
+.kbs-photo { padding: 4px; background: #fff; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.25); transform: rotate(-2deg); }
+.kbs-photo .avatar { border-radius: 7px !important; }
+.kb-student dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 0.8rem; }
+.kb-student dl .wide { grid-column: 1 / -1; }
+.kb-student dt { font-size: 0.66rem; color: #7A5A1E; }
+.kb-student dd { margin: 0; font-family: var(--f-hand); font-size: 1.12rem; line-height: 1.15; }
+.kb-student .char-name { margin: 0; font-size: 1.6rem; color: #2A1B04; }
+.kbs-foot { position: relative; display: flex; align-items: center; gap: 0.7rem; padding: 0.3rem 0.9rem 0.7rem; }
+.kbs-code { display: flex; align-items: stretch; gap: 1.5px; height: 22px; }
+.kbs-code i { display: block; background: #2A1B04; opacity: 0.85; }
+.kbs-num { font-family: var(--f-ui); font-size: 0.75rem; color: #7A5A1E; letter-spacing: 0.08em; }
+.kbs-stamp { margin-left: auto; padding: 0.1rem 0.55rem; border: 2px solid rgba(160, 40, 50, 0.75); border-radius: 6px; color: rgba(160, 40, 50, 0.85); font-family: var(--f-display); font-size: 0.85rem; transform: rotate(-8deg); }
+.kb-school-card .school-crest { flex: none; }

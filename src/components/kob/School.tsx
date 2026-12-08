@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { SchoolCrest } from './Crest'
 import { useApp } from '../../App'
 import { useToast } from '../ui'
 import type { Character, Member } from '../../lib/types'
@@ -388,7 +389,7 @@ export function SchoolCard({ campaignId, href }: { campaignId: string; href: str
   }
   return (
     <a className="panel kb-school-card" href={href}>
-      <span className="kb-crest" aria-hidden="true">{nome.trim()[0]?.toUpperCase()}</span>
+      <SchoolCrest name={nome} size={58} />
       <div>
         <b>{nome}</b>
         {one('luogo') && <span>Si trova {one('luogo')!.text.replace(/^si trova\s+/i, '')}</span>}
