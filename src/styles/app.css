@@ -2774,3 +2774,39 @@ body.screen-mode { overflow: hidden; background: #07060d; }
 .gc-thresholds > b { font-family: var(--f-display); font-size: 1.35rem; padding: 0.05rem 0.45rem; border-radius: 8px; background: rgba(255,255,255,0.06); }
 .gc-note { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
 @media (prefers-reduced-motion: no-preference) { .gear-card .gear-glyph { transition: transform .35s ease; } .gear-card:hover .gear-glyph { transform: rotate(-8deg) scale(1.05); } }
+
+/* ---------- carte dominio come carte vere ---------- */
+.dcard { background: linear-gradient(180deg, color-mix(in srgb, var(--dom) 10%, var(--dusk-2)), var(--dusk) 60%); border: 1px solid color-mix(in srgb, var(--dom) 50%, transparent); box-shadow: inset 0 0 0 3px var(--dusk), inset 0 0 0 4px color-mix(in srgb, var(--dom) 28%, transparent), 0 6px 18px rgba(0,0,0,0.25); }
+.dcard-art { position: relative; height: 96px; display: grid; place-items: center; overflow: hidden;
+  background:
+    radial-gradient(70% 120% at 50% 110%, color-mix(in srgb, var(--dom) 55%, transparent), transparent 70%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.035) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, color-mix(in srgb, var(--dom) 45%, #120d1d), color-mix(in srgb, var(--dom) 18%, var(--dusk)));
+  border-bottom: 1px solid color-mix(in srgb, var(--dom) 60%, transparent); }
+.dcard-art-sig { width: 54px; height: 54px; margin-top: -16px; color: color-mix(in srgb, var(--dom) 35%, #fff); opacity: 0.92; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--dom) 80%, transparent)); }
+.dcard-gem { position: absolute; left: 10px; top: 10px; width: 30px; height: 30px; display: grid; place-items: center; }
+.dcard-gem::before { content: ''; position: absolute; inset: 3px; transform: rotate(45deg); border-radius: 4px; background: linear-gradient(135deg, color-mix(in srgb, var(--dom) 40%, #fff), var(--dom) 55%, color-mix(in srgb, var(--dom) 60%, #000)); box-shadow: 0 0 0 1.5px rgba(255,255,255,0.55), 0 2px 6px rgba(0,0,0,0.5); }
+.dcard-gem b { position: relative; font-family: var(--f-display); font-size: 1rem; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+.dcard-art .dcard-recall { position: absolute; right: 10px; top: 10px; display: inline-flex; align-items: center; gap: 1px; padding: 0.12rem 0.45rem 0.12rem 0.3rem; border-radius: 999px; background: rgba(10,8,18,0.6); color: var(--stress); font-weight: 700; font-size: 0.85rem; box-shadow: 0 0 0 1px rgba(110, 196, 230, 0.35); }
+.dcard-art .dcard-recall svg { width: 14px; height: 14px; fill: currentColor; }
+.dcard-domain { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-family: var(--f-display); font-size: 0.78rem; letter-spacing: 0.04em; color: color-mix(in srgb, var(--dom) 25%, #fff); text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+.dcard-type { display: flex; align-items: center; justify-content: center; gap: 0.35rem; margin: -0.7rem auto 0; padding: 0.18rem 0.7rem; position: relative; z-index: 1; border-radius: 999px; background: var(--dusk); border: 1px solid color-mix(in srgb, var(--dom) 55%, transparent); font-size: 0.75rem; color: color-mix(in srgb, var(--dom) 30%, #fff); width: max-content; }
+.dcard-type svg { width: 13px; height: 13px; fill: currentColor; }
+.dcard.t-grimoire .dcard-type svg, .dcard.t-ability .dcard-type svg { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.dcard.t-ability .dcard-type svg { fill: currentColor; stroke: none; }
+.dcard .dcard-name { text-align: center; padding: 0.45rem 0.8rem 0.25rem; font-size: 1.2rem; }
+.dcard .dcard-text { padding: 0.1rem 0.9rem 0.9rem; }
+.dcard-mark { display: none; }
+@media (prefers-reduced-motion: no-preference) { button.dcard:hover .dcard-art-sig, .dcard.sel .dcard-art-sig { transform: scale(1.06) rotate(-4deg); transition: transform .35s ease; } }
+/* scelta di armi e armature in creazione */
+.list-item.gear-pick { display: grid; grid-template-columns: auto 1fr; column-gap: 0.75rem; row-gap: 0.15rem; align-items: start; }
+.list-item.gear-pick > .gear-glyph, .list-item.gear-pick > .armor-badge { grid-row: span 3; align-self: center; --gc: var(--hope); }
+.list-item.gear-pick > .armor-badge { --gc: #A9B7C9; width: 40px; height: 46px; }
+.list-item.gear-pick > .gear-glyph { width: 42px; height: 42px; }
+.list-item.gear-pick > .gear-glyph svg { width: 25px; height: 25px; }
+.list-item.gear-pick > :not(.gear-glyph):not(.armor-badge) { grid-column: 2; }
+.w-stats b.phy { color: #E9EEF5; } .w-stats b.mag { color: #D2B7FF; }
+.hb-item header > .gear-glyph { --gc: #D6935A; width: 34px; height: 34px; flex: none; }
+.hb-item header > .gear-glyph svg { width: 20px; height: 20px; }
+.hb-item header > .armor-badge { --gc: #A9B7C9; width: 30px; height: 35px; flex: none; }
+.hb-item header > .armor-badge b { font-size: 1rem; }

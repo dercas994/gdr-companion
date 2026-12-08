@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ArmorBadge, GearGlyph, gearKind } from '../components/GearArt'
 import { useApp } from '../App'
 import type { SheetData, TraitKey } from '../lib/types'
 import { TRAITS } from '../lib/types'
@@ -391,7 +392,8 @@ function StepGear({ d, set, level }: StepProps & { level: number }) {
       <p className="field-title">Armatura</p>
       <div className="list-pick">
         {arm.map(a => (
-          <button key={a.id} type="button" className={`list-item ${d.armor_id === a.id ? 'sel' : ''}`} onClick={() => set({ armor_id: a.id })}>
+          <button key={a.id} type="button" className={`list-item gear-pick ${d.armor_id === a.id ? 'sel' : ''}`} onClick={() => set({ armor_id: a.id })}>
+            <ArmorBadge score={a.score} />
             <span className="pick-title">{a.name}{T > 1 && <span className="tier-tag">rango {a.tier}</span>}</span>
             <span className="list-feats">Soglie {a.thresholds[0] + level}/{a.thresholds[1] + level}, Armatura {a.score}{a.feature ? `. ${a.feature_it || a.feature}` : ''}</span>
           </button>
@@ -409,9 +411,10 @@ function WeaponTable({ list, value, onPick, allowNone, prof, showTier }: { list:
         <button type="button" className={`list-item ${!value ? 'sel' : ''}`} onClick={() => onPick('')}><span className="pick-title">Nessuna</span></button>
       )}
       {list.map(w => (
-        <button key={w.id} type="button" className={`list-item ${value === w.id ? 'sel' : ''}`} onClick={() => onPick(w.id)}>
+        <button key={w.id} type="button" className={`list-item gear-pick ${value === w.id ? 'sel' : ''}`} onClick={() => onPick(w.id)}>
+          <GearGlyph kind={gearKind(w.name, w.name_en)} />
           <span className="pick-title">{w.name}{showTier && <span className="tier-tag">rango {w.tier}</span>}</span>
-          <span className="w-stats">{IT.traits[w.trait]}, {IT.range[w.range] ?? w.range}, {weaponDamage(w.damage, prof)}, {IT.burden[w.burden]}</span>
+          <span className="w-stats">{w.trait === 'spellcast' ? 'Incantatore' : IT.traits[w.trait]}, {IT.range[w.range] ?? w.range}, <b className={/mag/.test(w.damage) ? 'mag' : 'phy'}>{weaponDamage(w.damage, prof)}</b>, {IT.burden[w.burden]}</span>
           {w.feature && <span className="list-feats">{w.feature_it || w.feature}</span>}
         </button>
       ))}

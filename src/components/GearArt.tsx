@@ -1,6 +1,6 @@
 /** Disegni per armi e armature: un glifo per famiglia d'arma, la portata a tacche, il danno in grande. */
 
-export type GearKind = 'sword' | 'dagger' | 'axe' | 'hammer' | 'spear' | 'scythe' | 'bow' | 'gun' | 'staff' | 'wand' | 'rune' | 'shield' | 'fist' | 'whip' | 'chakram' | 'wheel' | 'cloak' | 'claw' | 'armor'
+export type GearKind = 'sword' | 'dagger' | 'axe' | 'hammer' | 'spear' | 'scythe' | 'bow' | 'gun' | 'staff' | 'wand' | 'rune' | 'shield' | 'fist' | 'whip' | 'chakram' | 'wheel' | 'cloak' | 'claw' | 'armor' | 'bag' | 'spark' | 'potion'
 
 const RULES: [GearKind, RegExp][] = [
   ['wheel', /wheelchair|carrozzina|sedia/i],
@@ -22,6 +22,11 @@ const RULES: [GearKind, RegExp][] = [
   ['rune', /rune|ring|gem|orb|shard|bangle|lute|focus|anell|gemma|sfera|scheggia|liuto/i],
   ['sword', /sword|blade|saber|sabre|katana|rapier|estoc|scimitar|cutlass|falchion|zweih|edge|spada|lama|sciabola|stocco|scimitarra/i],
 ]
+
+/** Oggetto generico dello zaino: pozione, borsa o simile. */
+export function itemKind(name: string): GearKind {
+  return /pozion|elisir|tonic|fiala|potion|filtro|unguento/i.test(name) ? 'potion' : /rune|runa|gemma|anell|amulet|talisman|ciondol|pietra|cristall/i.test(name) ? 'rune' : 'bag'
+}
 
 export function gearKind(name: string, nameEn?: string): GearKind {
   for (const [k, re] of RULES) if (re.test(nameEn ?? '') ) return k
@@ -48,6 +53,9 @@ const P: Record<GearKind, JSX.Element> = {
   chakram: <><circle cx="16" cy="16" r="9" /><circle cx="16" cy="16" r="4" /><path d="M16 3 V7 M16 25 V29 M3 16 H7 M25 16 H29" /></>,
   wheel: <><circle cx="15" cy="17" r="9.5" /><path d="M15 7.5 V26.5 M5.5 17 H24.5 M8.3 10.3 L21.7 23.7 M21.7 10.3 L8.3 23.7" opacity=".7" /><path d="M24.5 17 L28 27" /></>,
   cloak: <><path d="M11 5 H21 L26 27 Q16 24 6 27 Z" /><path d="M13 5 Q16 11 19 5" /></>,
+  bag: <><path d="M11 10 Q9 5 13 4 H19 Q23 5 21 10" /><path d="M8 12 Q6 10 9 10 H23 Q26 10 24 12 L26 24 Q26 28 22 28 H10 Q6 28 6 24 Z" /><path d="M13 16 H19" /></>,
+  spark: <><path d="M16 3 L18.6 13.4 L29 16 L18.6 18.6 L16 29 L13.4 18.6 L3 16 L13.4 13.4 Z" /></>,
+  potion: <><path d="M13 4 H19 M14 4 V11 L8 21 Q6 28 13 28 H19 Q26 28 24 21 L18 11 V4" /><path d="M9.5 19 H22.5" opacity=".6" /></>,
   armor: <><path d="M10 5 L16 8 L22 5 L27 9 L24 15 V27 H8 V15 L5 9 Z" /><path d="M16 8 V27" opacity=".6" /></>,
 }
 

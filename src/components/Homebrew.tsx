@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ArmorBadge, GearGlyph, gearKind, itemKind } from './GearArt'
 import { StressButtons } from './StressUse'
 import type { StressUse } from '../lib/costs'
 import type { CardAction } from '../lib/cardEffects'
@@ -119,6 +120,7 @@ export function HbCard({ h, c, ops, canEdit, canCreate, onEdit, collapsed, play 
   return (
     <article className={`hb-item kind-${h.kind}`}>
       <header>
+        {h.kind === 'armor' ? <ArmorBadge score={h.score ?? 0} /> : <GearGlyph kind={h.kind === 'weapon' ? gearKind(h.name) : h.kind === 'item' ? itemKind(h.name) : 'spark'} />}
         <span className="hb-kind">{KIND_LABEL[h.kind]}</span>
         <b className="hb-name">{h.name}</b>
         {h.kind === 'item' && (canEdit
