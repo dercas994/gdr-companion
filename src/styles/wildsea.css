@@ -488,3 +488,25 @@ body.theme-gc .hub-hello h1 { background: linear-gradient(100deg, #F3EEE2 40%, #
 .ws-res h3 .gear-glyph { width: 32px; height: 32px; flex: none; }
 .ws-res h3 .gear-glyph svg { width: 19px; height: 19px; }
 .ws-res.r-recupero .gear-glyph { --gc: #D6A56A; } .ws-res.r-campioni .gear-glyph { --gc: #8FD19E; } .ws-res.r-sussurri .gear-glyph { --gc: #B79BE8; } .ws-res.r-carte .gear-glyph { --gc: #7FB7DA; }
+
+/* ---------- schema della nave ---------- */
+.ws-ship-diagram { margin: 0.6rem 0 0.4rem; padding: 0.5rem; border-radius: var(--r-m); border: 1px solid var(--line); background: radial-gradient(120% 90% at 50% 0%, rgba(226, 178, 84, 0.08), transparent 60%), linear-gradient(180deg, #13213a, #0d1628); }
+.ws-ship-diagram svg { display: block; width: 100%; height: auto; }
+.ws-ship-diagram .part { --hurt: color-mix(in srgb, #c2553a calc(var(--d) * 100%), transparent); }
+.ws-ship-diagram .part path, .ws-ship-diagram .part rect, .ws-ship-diagram .part circle { fill: color-mix(in srgb, #c2553a calc(var(--d) * 85%), #5b4630); stroke: #e2b254; stroke-width: 1.3; stroke-linejoin: round; transition: fill .5s; }
+.ws-ship-diagram .p-seal path { fill: color-mix(in srgb, #c2553a calc(var(--d) * 85%), #3f3122); }
+.ws-ship-diagram .p-sail path:not(.mast) { fill: color-mix(in srgb, #c2553a calc(var(--d) * 80%), #d9cdb2); opacity: 0.9; }
+.ws-ship-diagram .p-sail .mast, .ws-ship-diagram .plate, .ws-ship-diagram .stack { fill: none !important; }
+.ws-ship-diagram .plate { stroke-opacity: 0.35; }
+.ws-ship-diagram .smoke { fill: none !important; stroke: #a3aecb !important; stroke-opacity: 0.5; stroke-dasharray: 3 3; }
+.ws-ship-diagram .p-helm circle { fill: none !important; }
+.ws-ship-diagram .wheel { fill: #1a2645; stroke: #e2b254; stroke-width: 1.3; }
+.ws-ship-diagram .canopy { opacity: 0.95; }
+.ws-ship-diagram .ship-name { font-family: var(--f-display); font-size: 12px; fill: #f2e8d5; letter-spacing: 0.04em; }
+.ws-ship-diagram .spot text { font-family: var(--f-ui); font-size: 10.5px; fill: #f2e8d5; paint-order: stroke; stroke: #0d1628; stroke-width: 3px; }
+.ws-ship-diagram .spot .leader { stroke: rgba(242, 232, 213, 0.35); stroke-width: 0.8; fill: none; }
+.ws-ship-diagram .spot .dot { fill: #e2b254; }
+.ws-ship-diagram .spot.broken .dot { fill: #c2553a; }
+.ws-ship-diagram .box { fill: none; stroke: rgba(242, 232, 213, 0.6); stroke-width: 1; }
+.ws-ship-diagram .box.b1 { fill: #c2553a; stroke: #c2553a; }
+.ws-ship-diagram .box.b2 { fill: #f2e8d5; stroke: #f2e8d5; }

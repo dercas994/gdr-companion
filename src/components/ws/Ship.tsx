@@ -55,6 +55,8 @@ export function ShipTab({ be, campaignId, onRollRating }: { be: Backend; campaig
         <button className="btn btn-ghost small" onClick={() => setEdit(!edit)}>{edit ? 'Fatto' : 'Modifica caselle'}</button>
       </header>
 
+      <ShipDiagram ship={ship} />
+
       <section>
         <h2>Tracciati base</h2>
         <ul className="ws-ratings">
@@ -243,5 +245,53 @@ function ShipMark() {
       <circle className="wheel" cx="20" cy="30" r="3.2" />
       <circle className="wheel" cx="42" cy="30" r="3.2" />
     </svg>
+  )
+}
+
+/** La nave disegnata di fianco: ogni tracciato base sta sulla sua parte e si arrossa con i danni. */
+const SPOTS: { id: string; x: number; y: number; part: string; lx: number; ly: number; anchor?: 'start' | 'end' | 'middle' }[] = [
+  { id: 'rostro', part: 'p-ram', x: 330, y: 112, lx: 352, ly: 70, anchor: 'end' },
+  { id: 'armatura', part: 'p-hull', x: 205, y: 120, lx: 205, ly: 172, anchor: 'middle' },
+  { id: 'guarnizioni', part: 'p-seal', x: 115, y: 140, lx: 30, ly: 172, anchor: 'start' },
+  { id: 'velocita', part: 'p-engine', x: 66, y: 102, lx: 8, ly: 60, anchor: 'start' },
+  { id: 'manovrabilita', part: 'p-helm', x: 106, y: 70, lx: 96, ly: 22, anchor: 'start' },
+  { id: 'furtivita', part: 'p-sail', x: 235, y: 52, lx: 290, ly: 22, anchor: 'end' },
+]
+
+export function ShipDiagram({ ship }: { ship: WsShip }) {
+  const dmg = (id: string) => { const t = ship.ratings[id] ?? []; return t.length ? t.filter(b => b > 0).length / t.length : 0 }
+  return (
+    <figure className="ws-ship-diagram">
+      <svg viewBox="0 0 360 190" role="img" aria-label="La nave e lo stato delle sue parti">
+        <defs>
+          <linearGradient id="wsd-canopy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2d5a3a" /><stop offset="1" stopColor="#14301f" /></linearGradient>
+        </defs>
+        {/* la chioma su cui naviga */}
+        <path className="canopy" d="M0 160 q15 -14 30 -4 q12 -16 28 -6 q14 -14 30 -2 q16 -14 32 -2 q14 -12 30 -2 q16 -16 34 -2 q14 -12 30 -1 q16 -14 32 -2 q14 -12 30 -2 q16 -14 34 -2 q14 -10 30 0 q10 -8 22 -2 V190 H0 Z" fill="url(#wsd-canopy)" />
+        <g className={`part p-seal`} style={{ ['--d' as string]: dmg('guarnizioni') }}><path d="M70 128 H300 L282 146 H96 Z" /></g>
+        <g className={`part p-hull`} style={{ ['--d' as string]: dmg('armatura') }}><path d="M52 92 H318 L300 128 H70 Z" /><path className="plate" d="M110 92 V128 M160 92 V128 M210 92 V128 M260 92 V128" /></g>
+        <g className={`part p-ram`} style={{ ['--d' as string]: dmg('rostro') }}><path d="M318 92 L350 112 L300 128 Z" /></g>
+        <g className={`part p-engine`} style={{ ['--d' as string]: dmg('velocita') }}><rect x="40" y="80" width="34" height="34" rx="5" /><path className="stack" d="M50 80 V60 H62 V80" /><path className="smoke" d="M56 56 q-8 -8 0 -14 q8 -6 2 -14" /></g>
+        <g className={`part p-helm`} style={{ ['--d' as string]: dmg('manovrabilita') }}><path d="M92 92 V66 H128 V92" /><circle cx="110" cy="74" r="6" /><path d="M110 66 V82 M102 74 H118" /></g>
+        <g className={`part p-sail`} style={{ ['--d' as string]: dmg('furtivita') }}><path className="mast" d="M200 92 V14" /><path d="M204 18 Q262 40 204 86 Z" /><path d="M196 24 Q160 46 196 80 Z" /></g>
+        {/* battistrada */}
+        {[96, 150, 204, 258].map(x => <circle key={x} className="wheel" cx={x} cy="150" r="9" />)}
+        {ship.name && <text className="ship-name" x="185" y="114" textAnchor="middle">{ship.name}</text>}
+        {SPOTS.map(s => {
+          const r = RATINGS.find(x => x.id === s.id)!
+          const t = ship.ratings[s.id] ?? []
+          return (
+            <g key={s.id} className={`spot ${t.length && t.every(b => b > 0) ? 'broken' : ''}`}>
+              <path className="leader" d={`M${s.x} ${s.y} L${s.lx + (s.anchor === 'start' ? 0 : s.anchor === 'end' ? 0 : 0)} ${s.ly + 4}`} />
+              <circle className="dot" cx={s.x} cy={s.y} r="3.5" />
+              <text x={s.lx} y={s.ly} textAnchor={s.anchor}>{r.name}</text>
+              <g transform={`translate(${s.anchor === 'end' ? s.lx - t.length * 9 : s.anchor === 'middle' ? s.lx - t.length * 4.5 : s.lx} ${s.ly + 5})`}>
+                {t.map((b, i) => <rect key={i} className={`box b${b}`} x={i * 9} y="0" width="7" height="7" rx="1.5" />)}
+              </g>
+            </g>
+          )
+        })}
+      </svg>
+    </figure>
   )
 }
