@@ -1865,8 +1865,8 @@ create or replace function public.set_spotlight(p_campaign uuid, p_target text, 
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare d jsonb; s jsonb; counts jsonb;
 begin
-  if not is_member(p_campaign) then raise exception 'Non sei in questa campagna.'; end if;
-  if p_reset and not is_gm(p_campaign) then raise exception 'Solo il master può azzerare il riflettore.'; end if;
+  -- solo il master passa il riflettore (i giocatori lo vedono e basta)
+  if not is_gm(p_campaign) then raise exception 'Solo il master può passare il riflettore.'; end if;
   select data into d from table_state where campaign_id = p_campaign for update;
   d := coalesce(d, '{}'::jsonb);
   s := coalesce(d->'spotlight', '{}'::jsonb);

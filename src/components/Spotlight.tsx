@@ -33,6 +33,7 @@ export function SpotlightBar({ campaignId, characters, gmId, isGm, state }: {
   if (!pcs.length) return null
 
   async function pass(target: string | null, reset = false) {
+    if (!isGm) return
     const prev = s
     if (!reset) setS({ ...s, id: target })
     try { setS(await be.setSpotlight(campaignId, target, reset)) }
@@ -49,15 +50,15 @@ export function SpotlightBar({ campaignId, characters, gmId, isGm, state }: {
     <section className="spotlight panel" aria-label="Riflettore">
       <div className="spot-head">
         <h2>Riflettore</h2>
-        <span className="spot-now" aria-live="polite">{holder ? <>La scena è di <b>{holder}</b></> : 'Tocca chi ha la scena'}</span>
+        <span className="spot-now" aria-live="polite">{holder ? <>La scena è di <b>{holder}</b></> : isGm ? 'Tocca chi ha la scena' : 'Nessuno ha la scena'}</span>
         {isGm && Object.keys(counts).length > 0 && <button className="btn-link" onClick={() => pass(s.id === 'gm' ? 'gm' : null, true)}>Nuova sessione</button>}
       </div>
-      <div className="spot-row" role="group" aria-label="Passa il riflettore">
+      <div className="spot-row" role="group" aria-label={isGm ? "Passa il riflettore" : "Chi ha la scena"}>
         {pcs.map(c => {
           const on = s.id === c.id
           return (
-            <button key={c.id} type="button" className={`spot-chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => pass(on ? null : c.id)}
-              title={on ? 'Togli il riflettore' : `Passa la scena a ${c.name}`}>
+            <button key={c.id} type="button" className={`spot-chip ${on ? 'on' : ''}`} aria-pressed={on} disabled={!isGm} onClick={() => pass(on ? null : c.id)}
+              title={isGm ? (on ? 'Togli il riflettore' : `Passa la scena a ${c.name}`) : undefined}>
               <span className="spot-beam" aria-hidden="true" />
               <Avatar url={c.data.portrait_url} name={c.name} accent={c.data.accent} accent2={c.data.accent2} size={40} />
               <span className="spot-name">{c.name.split(' ')[0]}</span>
@@ -65,8 +66,8 @@ export function SpotlightBar({ campaignId, characters, gmId, isGm, state }: {
             </button>
           )
         })}
-        <button type="button" className={`spot-chip gm ${s.id === 'gm' ? 'on' : ''}`} aria-pressed={s.id === 'gm'} onClick={() => pass(s.id === 'gm' ? null : 'gm')}
-          title="Il master prende la scena (per esempio quando spende Paura)">
+        <button type="button" className={`spot-chip gm ${s.id === 'gm' ? 'on' : ''}`} aria-pressed={s.id === 'gm'} disabled={!isGm} onClick={() => pass(s.id === 'gm' ? null : 'gm')}
+          title={isGm ? 'Il master prende la scena (per esempio quando spende Paura)' : undefined}>
           <span className="spot-beam" aria-hidden="true" />
           <span className="spot-gm-icon" aria-hidden="true">M</span>
           <span className="spot-name">Master</span>
