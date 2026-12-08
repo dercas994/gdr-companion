@@ -317,8 +317,8 @@ export function TagTeamFx({ a, b, success, crit, total, difficulty, onDone }: {
 }
 
 /**
- * Colpo subito: quando i PF segnati salgono di 2 o più tutto insieme, tre graffi attraversano lo schermo.
- * 3 PF = danno Grave, 4 = Massiccio (con lo schermo che trema).
+ * Colpo subito: quando i PF segnati salgono di 2 o più tutto insieme, un graffio di artigli lacera lo schermo.
+ * 2 PF = Maggiore (due tagli), 3 = Grave (tre), 4 = Massiccio (tre più profondi, bordi rossi e schermo che trema).
  */
 export function HitFx({ marked }: { marked: number }) {
   const prev = useRef(marked)
@@ -329,20 +329,50 @@ export function HitFx({ marked }: { marked: number }) {
     if (d < 2) return
     const id = Date.now()
     setFx({ id, n: d })
-    navigator.vibrate?.(d >= 4 ? [80, 40, 160] : d >= 3 ? [60, 30, 90] : [50])
-    if (d >= 4) { document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 700) }
-    const t = setTimeout(() => setFx(f => (f?.id === id ? null : f)), 1900)
+    navigator.vibrate?.(d >= 4 ? [70, 30, 70, 30, 160] : d >= 3 ? [60, 30, 90] : [50])
+    if (d >= 4) { setTimeout(() => document.body.classList.add('quake'), 120); setTimeout(() => document.body.classList.remove('quake'), 820) }
+    const t = setTimeout(() => setFx(f => (f?.id === id ? null : f)), 2300)
     return () => clearTimeout(t)
   }, [marked])
   if (!fx) return null
-  const label = fx.n >= 4 ? 'Danno Massiccio' : fx.n >= 3 ? 'Danno Grave' : 'Danno Maggiore'
+  const n = Math.min(fx.n, 4)
+  const cuts = n >= 3 ? 3 : 2
+  const label = n >= 4 ? 'Danno Massiccio' : n >= 3 ? 'Danno Grave' : 'Danno Maggiore'
+  // tre tagli paralleli in diagonale, ognuno affusolato alle estremità e un po' curvo
+  const w = n >= 4 ? 30 : n >= 3 ? 22 : 16
   return createPortal(
-    <div className={`hitfx n${Math.min(fx.n, 4)}`} key={fx.id} aria-hidden="true">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-        {[0, 1, 2].slice(0, fx.n >= 3 ? 3 : 2).map(i => <path key={i} className="claw" style={{ ['--i' as string]: i }} d={`M${24 + i * 18} 6 Q${44 + i * 18} 46 ${40 + i * 18} 94`} pathLength={1} />)}
+    <div className={`hitfx n${n}`} key={fx.id} aria-hidden="true">
+      <div className="hitfx-vignette" />
+      <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="hit-core" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="0.25" stopColor="#ffe6dc" /><stop offset="0.75" stopColor="#ffe6dc" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
+          <filter id="hit-glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="7" /></filter>
+        </defs>
+        <g transform="translate(200 400) rotate(-58)">
+          {Array.from({ length: cuts }, (_, i) => {
+            const off = (i - (cuts - 1) / 2) * (n >= 4 ? 72 : 60)
+            const len = 560 - Math.abs(off) * 1.3
+            const bend = i % 2 ? 26 : 34
+            const body = `M${-len / 2} ${off} Q0 ${off - bend - w} ${len / 2} ${off} Q0 ${off - bend + w * 0.35} ${-len / 2} ${off} Z`
+            const core = `M${-len / 2 + 30} ${off - 2} Q0 ${off - bend - w * 0.45} ${len / 2 - 30} ${off - 2} Q0 ${off - bend - w * 0.05} ${-len / 2 + 30} ${off - 2} Z`
+            return (
+              <g key={i} className="slash" style={{ ['--i' as string]: i }}>
+                <path className="glow" d={body} filter="url(#hit-glow)" />
+                <path className="wound" d={body} />
+                <path className="core" d={core} fill="url(#hit-core)" />
+              </g>
+            )
+          })}
+        </g>
       </svg>
-      <p className="hitfx-label">{label}<small>{fx.n} PF</small></p>
+      {Array.from({ length: n >= 4 ? 18 : 10 }, (_, i) => (
+        <i key={i} className="spark" style={{ ['--a' as string]: `${(i * 137) % 360}deg`, ['--r' as string]: `${90 + ((i * 53) % 120)}px`, ['--t' as string]: `${(i % 5) * 0.03}s` }} />
+      ))}
+      <p className="hitfx-label"><span>{label}</span><small>{fx.n} Punti Ferita</small></p>
     </div>,
     document.body,
   )
 }
+
