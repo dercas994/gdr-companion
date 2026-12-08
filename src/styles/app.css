@@ -2814,3 +2814,24 @@ body.screen-mode { overflow: hidden; background: #07060d; }
 .dcard-art { height: 104px; }
 .dcard-domain { top: 15px; bottom: auto; }
 .dcard-art-sig { margin-top: 22px; width: 50px; height: 50px; }
+
+/* ---------- avversari in stile carta ---------- */
+.gear-glyph.tier-1 { --gc: #C98E5B; } .gear-glyph.tier-2 { --gc: #B9C4D4; } .gear-glyph.tier-3 { --gc: #E9B949; } .gear-glyph.tier-4 { --gc: #B48CF0; }
+.unit { --uc: #8C6A9E; border-left-width: 1px; background: radial-gradient(110% 70% at 0% 0%, color-mix(in srgb, var(--uc) 16%, transparent), transparent 60%), linear-gradient(180deg, var(--dusk-2), var(--dusk)); overflow: hidden; }
+.unit::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--uc); }
+.unit.t-solo { --uc: #D2564B; } .unit.t-bruiser { --uc: #C8643A; } .unit.t-leader { --uc: var(--hope); } .unit.t-minion { --uc: #7C8899; } .unit.t-horde { --uc: #A0763C; }
+.unit.t-ranged { --uc: #6FA7C9; } .unit.t-skulk { --uc: #7E6BC4; } .unit.t-social { --uc: #C97FB0; } .unit.t-support { --uc: #6FBF8E; }
+.unit-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.65rem; }
+.unit-head .gear-glyph { width: 44px; height: 44px; }
+.unit-head .gear-glyph svg { width: 26px; height: 26px; }
+.unit-id { min-width: 0; }
+.unit-diff { background: rgba(0,0,0,0.25); border-color: color-mix(in srgb, var(--uc) 45%, var(--line)); }
+.unit-stats { background: rgba(0,0,0,0.2); border-radius: 10px; padding: 0.4rem 0.6rem; margin: 0.5rem 0; }
+.best-row { grid-template-columns: auto 1fr auto; align-items: center; }
+.best-row .gear-glyph { grid-row: span 2; width: 34px; height: 34px; }
+.best-row .gear-glyph svg { width: 20px; height: 20px; }
+.adv-stat-head { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.5rem; }
+.adv-stat-head .gear-glyph { width: 46px; height: 46px; }
+.adv-stat-head span { display: grid; }
+.adv-stat-head small { color: var(--muted); }
+.best-row .br-stats { grid-column: 2 / -1; }

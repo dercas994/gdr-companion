@@ -1,6 +1,6 @@
 /** Disegni per armi e armature: un glifo per famiglia d'arma, la portata a tacche, il danno in grande. */
 
-export type GearKind = 'sword' | 'dagger' | 'axe' | 'hammer' | 'spear' | 'scythe' | 'bow' | 'gun' | 'staff' | 'wand' | 'rune' | 'shield' | 'fist' | 'whip' | 'chakram' | 'wheel' | 'cloak' | 'claw' | 'armor' | 'bag' | 'spark' | 'potion' | 'paw' | 'drop' | 'compass' | 'cog' | 'jar' | 'wisp' | 'map' | 'torch' | 'book' | 'key' | 'eye' | 'cross' | 'lantern' | 'broom' | 'harpoon' | 'knot'
+export type GearKind = 'sword' | 'dagger' | 'axe' | 'hammer' | 'spear' | 'scythe' | 'bow' | 'gun' | 'staff' | 'wand' | 'rune' | 'shield' | 'fist' | 'whip' | 'chakram' | 'wheel' | 'cloak' | 'claw' | 'armor' | 'bag' | 'spark' | 'potion' | 'paw' | 'drop' | 'compass' | 'cog' | 'jar' | 'wisp' | 'map' | 'torch' | 'book' | 'key' | 'eye' | 'cross' | 'lantern' | 'broom' | 'harpoon' | 'knot' | 'crown' | 'horde' | 'banner' | 'figure' | 'mask'
 
 const RULES: [GearKind, RegExp][] = [
   ['wheel', /wheelchair|carrozzina|sedia/i],
@@ -87,6 +87,11 @@ const P: Record<GearKind, JSX.Element> = {
   broom: <><path d="M25 4 L13 18" /><path d="M13 18 Q8 18 5 26 Q3 29 6 28 Q14 26 15 21 Z" /><path d="M8 24 L11 21 M10 26 L13 22.5" opacity=".6" /></>,
   harpoon: <><path d="M6 27 L24 9" /><path d="M24 9 L28 4 M24 9 L21 6 M24 9 L27 12" /><path d="M9 21 Q5 17 8 13" opacity=".7" /></>,
   knot: <><path d="M8 24 Q4 16 12 12 Q20 8 20 16 Q20 24 12 20 Q4 16 12 8 M20 16 Q24 22 28 18" /></>,
+  crown: <><path d="M5 24 L4 10 L10.5 16 L16 6 L21.5 16 L28 10 L27 24 Z" /><path d="M6 28 H26" /><circle cx="16" cy="19" r="1.6" /></>,
+  horde: <><circle cx="9" cy="10" r="3" /><circle cx="23" cy="10" r="3" /><circle cx="16" cy="13" r="3.4" /><path d="M3.5 22 Q4 15 9 15 Q12 15 13 17 M28.5 22 Q28 15 23 15 Q20 15 19 17 M9 27 Q9 19 16 19 Q23 19 23 27" /></>,
+  banner: <><path d="M8 29 V4" /><path d="M8 5 H25 L21 11 L25 17 H8" /><circle cx="15" cy="11" r="2" /></>,
+  figure: <><circle cx="16" cy="8" r="3.5" /><path d="M10 28 L12 18 L9 16 Q12 12 16 12 Q20 12 23 16 L20 18 L22 28" /></>,
+  mask: <><path d="M5 9 Q16 4 27 9 Q27 22 16 27 Q5 22 5 9 Z" /><path d="M9 13 Q11.5 11 14 13 Q11.5 15 9 13 Z M18 13 Q20.5 11 23 13 Q20.5 15 18 13 Z" /><path d="M12 20 Q16 23 20 20" /></>,
   armor: <><path d="M10 5 L16 8 L22 5 L27 9 L24 15 V27 H8 V15 L5 9 Z" /><path d="M16 8 V27" opacity=".6" /></>,
 }
 
@@ -150,3 +155,7 @@ export function ArmorBadge({ score }: { score: number }) {
     </span>
   )
 }
+
+const ADV_GLYPH: Record<string, GearKind> = { Solo: 'crown', Bruiser: 'fist', Horde: 'horde', Leader: 'banner', Minion: 'figure', Ranged: 'bow', Skulk: 'dagger', Social: 'mask', Standard: 'sword', Support: 'staff' }
+/** Glifo del tipo di avversario (Solitario, Orda, Comandante…). */
+export const advKind = (type: string): GearKind => ADV_GLYPH[type] ?? 'sword'

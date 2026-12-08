@@ -1,4 +1,5 @@
 import { bonusText, featureBonus, featureCosts, featureDamage, featureDie, featureOptions, textDamage, type FeatureOption, type PendingBonus } from '../lib/costs'
+import { advKind, GearGlyph } from './GearArt'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../App'
 import {
@@ -398,7 +399,8 @@ function UnitCard({ u, a, onChange, onRemove, onDefeatMinions, onRoll, onFear }:
     <article className={`unit t-${a.type.toLowerCase()} ${u.defeated ? 'down' : ''} ${ash ? 'crumbling' : ''} ${!u.defeated && a.hp - u.hp <= Math.max(1, Math.floor(a.hp / 4)) && u.hp > 0 ? 'critical' : ''}`}>
       {ash > 0 && <AshBurst id={`${u.uid}${ash}`} key={ash} />}
       <header className="unit-head">
-        <div>
+        <GearGlyph kind={advKind(a.type)} className={`tier-${a.tier}`} />
+        <div className="unit-id">
           <input className="unit-name" value={u.name} maxLength={60} onChange={e => onChange({ name: e.target.value })} aria-label="Nome" />
           <p className="unit-sub">{a.type_it}{a.type === 'Horde' && a.horde ? ` (${a.horde}/PF)` : ''}, rango {a.tier}{a.custom ? ', tuo' : ''}</p>
         </div>
@@ -516,6 +518,7 @@ function BestiarySheet({ all, onClose, onAdd, onEdit }: { all: Adversary[]; onCl
         {shown.slice(0, 120).map(a => (
           <li key={a.id} className={open === a.id ? 'open' : ''}>
             <button className="best-row" onClick={() => { setOpen(open === a.id ? null : a.id); setCount(a.type === 'Minion' ? 4 : 1) }}>
+              <GearGlyph kind={advKind(a.type)} className={`tier-${a.tier}`} />
               <span className="br-name">{a.name}{a.custom && <small> tuo</small>}</span>
               <span className="br-meta">{a.type_it}, R{a.tier}</span>
               <span className="br-stats">Diff. {a.difficulty}, {a.hp} PF</span>
@@ -685,8 +688,11 @@ function ManualRoll({ roll, onClose, onDone }: { roll: Roll; onClose: () => void
 /** Scheda essenziale di un avversario (per le menzioni negli appunti). */
 export function AdversaryStat({ a }: { a: Adversary }) {
   return (
-    <div className="best-detail">
-      <p className="bd-line"><b>{a.type_it}, rango {a.tier}</b>: Difficoltà {a.difficulty}</p>
+    <div className="best-detail adv-stat">
+      <div className="adv-stat-head">
+        <GearGlyph kind={advKind(a.type)} className={`tier-${a.tier}`} />
+        <span><b>{a.type_it}, rango {a.tier}</b><small>Difficoltà {a.difficulty}</small></span>
+      </div>
       {a.desc && <p className="bd-desc">{a.desc}</p>}
       <p className="bd-line">Soglie {a.thresholds ? `${a.thresholds[0]}/${a.thresholds[1]}/${massiveThreshold(a.thresholds[1])}` : 'nessuna'}, PF {a.hp}, Stress {a.stress}, attacco {fmtAtk(a.atk)}, {a.weapon} ({RANGE_IT[a.range] ?? a.range}) {a.damage} {DMG_IT(a.damage_type)}</p>
       {a.experience && <p className="bd-line">Esperienza: {a.experience}</p>}
