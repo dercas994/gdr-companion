@@ -28,6 +28,7 @@ import { prepareImage } from '../lib/image'
 import type { Campaign } from '../lib/types'
 import { GmNotes, PinnedNotes } from '../components/GmNotes'
 import { HandoutInbox, HandoutsTab } from '../components/Handouts'
+import { MentionsProvider, WorldPages } from '../components/Mentions'
 import { NextSession } from '../components/NextSession'
 import { SpotlightBar, useSpotlight } from '../components/Spotlight'
 import { PlayerNotes, SharedPlayerNotes } from '../components/PlayerNotes'
@@ -82,14 +83,14 @@ export function CampaignPage({ id, tab }: { id: string; tab: CampaignTab }) {
             onClick={() => go(t === 'tavolo' ? `/c/${id}` : `/c/${id}/${t}`)}>{TAB_LABEL[t]}</button>
         ))}
       </TabsNav>
-      <main className={`page tab-page ${isGm && tab === 'tavolo' ? 'gm-page' : ''} ${player.current ? 'with-player' : ''}`}>
+      <MentionsProvider campaignId={id} gm={isGm} game="daggerheart"><main className={`page tab-page ${isGm && tab === 'tavolo' ? 'gm-page' : ''} ${player.current ? 'with-player' : ''}`}>
         {tab === 'tavolo' && <ArchivedBanner at={campaign.archived_at} isGm={isGm} onRestore={() => live.patchCampaign({ archived_at: null })} />}
         {tab === 'calendario' && <NextSession campaignId={id} campaignName={campaign.name} isGm={isGm} members={members} />}
         {tab === 'scontro' && isGm && <EncounterTab campaignId={id} campaign={campaign} partySize={characters.length} patchCampaign={live.patchCampaign} characters={characters} patchCharacter={live.patchCharacter} />}
         {tab === 'homebrew' && isGm && <CompendiumTab campaignId={id} characters={characters} patchCharacter={live.patchCharacter} />}
         {tab === 'appunti' && (isGm
           ? <><GmNotes be={be} campaignId={id} /><SharedPlayerNotes be={be} campaignId={id} me={user.id} members={members} /></>
-          : <PlayerNotes be={be} campaignId={id} me={user.id} members={members} />)}
+          : <><WorldPages campaignId={id} /><PlayerNotes be={be} campaignId={id} me={user.id} members={members} /></>)}
         {tab === 'materiali' && <HandoutsTab campaignId={id} isGm={isGm} members={members} />}
         {tab === 'storia' && <Chronicle campaignId={id} isGm={isGm} members={members} />}
         {tab === 'mappa' && <MapTab campaignId={id} isGm={isGm} characters={characters} />}
@@ -163,7 +164,7 @@ export function CampaignPage({ id, tab }: { id: string; tab: CampaignTab }) {
             <LeaveCampaign campaignId={id} name={campaign.name} home="/dh" />
           </>
         )}
-      </main>
+      </main></MentionsProvider>
 
       {!isGm && tab !== 'materiali' && <HandoutInbox campaignId={id} members={members} onOpenAll={() => go(`/c/${id}/materiali`)} />}
       <FearAmbience fear={campaign.fear} />

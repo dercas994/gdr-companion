@@ -141,6 +141,7 @@ export const demoBackend: Backend = {
   async deleteCampaignHomebrew(id) { const db = load() as any; db.chb = (db.chb ?? []).filter((y: any) => y.id !== id); save(db) },
   async listGameContent(game, kind) { return ((window as any).__gameContent ?? []).filter((x: any) => (!kind || x.kind === kind)) },
   async listGmNotes(cid) { return ((load() as any).notes ?? []).filter((n: any) => n.campaign_id === cid).sort((a: any, b: any) => b.updated_at.localeCompare(a.updated_at)) },
+  async listWorldPages(cid) { return ((load() as any).notes ?? []).filter((n: any) => n.campaign_id === cid && n.shared).map(({ id, kind, title, body, updated_at }: any) => ({ id, kind, title, body, updated_at })).sort((a: any, b: any) => a.title.localeCompare(b.title)) },
   async saveGmNote(cid, n) { const db = load() as any; db.notes ??= []; const now = new Date().toISOString(); let x = n.id && db.notes.find((y: any) => y.id === n.id)
     if (x) Object.assign(x, n, { updated_at: now }); else { x = { id: uid(), campaign_id: cid, kind: 'nota', title: '', body: '', pinned: false, created_at: now, updated_at: now, ...n }; db.notes.push(x) }
     save(db); return x },

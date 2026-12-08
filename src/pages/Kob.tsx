@@ -16,6 +16,7 @@ import { CampaignSettings } from './Campaign'
 import { BlurArea, BlurInput } from '../components/ws/bits'
 import { GmNotes, PinnedNotes } from '../components/GmNotes'
 import { HandoutInbox, HandoutsTab } from '../components/Handouts'
+import { MentionsProvider, WorldPages } from '../components/Mentions'
 import { NextSession } from '../components/NextSession'
 import { PlayerNotes, SharedPlayerNotes } from '../components/PlayerNotes'
 import { ArchivedBanner, LeaveCampaign } from '../components/CampaignLife'
@@ -68,13 +69,13 @@ export function KbCampaignPage({ id, tab: rawTab }: { id: string; tab: CampaignT
             onClick={() => go(t === 'tavolo' ? `/c/${id}` : `/c/${id}/${t}`)}>{TAB_LABEL[t]}</button>
         ))}
       </TabsNav>
-      <main className={`page tab-page kb-page ${player.current ? 'with-player' : ''}`}>
+      <MentionsProvider campaignId={id} gm={isGm} game="kob"><main className={`page tab-page kb-page ${player.current ? 'with-player' : ''}`}>
         {tab === 'tavolo' && <ArchivedBanner at={campaign.archived_at} isGm={isGm} onRestore={() => live.patchCampaign({ archived_at: null })} />}
         {tab === 'scuola' && <SchoolTab campaignId={id} isGm={isGm} members={members} characters={characters} />}
         {tab === 'calendario' && <NextSession campaignId={id} campaignName={campaign.name} isGm={isGm} members={members} />}
         {tab === 'appunti' && (isGm
           ? <><GmNotes be={be} campaignId={id} game="kob" /><SharedPlayerNotes be={be} campaignId={id} me={user.id} members={members} /></>
-          : <PlayerNotes be={be} campaignId={id} me={user.id} members={members} />)}
+          : <><WorldPages campaignId={id} /><PlayerNotes be={be} campaignId={id} me={user.id} members={members} /></>)}
         {tab === 'materiali' && <HandoutsTab campaignId={id} isGm={isGm} members={members} />}
         {tab === 'mappa' && <MapTab campaignId={id} isGm={isGm} characters={characters} />}
         {tab === 'galleria' && <Gallery campaignId={id} media={media.items} reload={media.reload} isGm={isGm} />}
@@ -115,7 +116,7 @@ export function KbCampaignPage({ id, tab: rawTab }: { id: string; tab: CampaignT
             {!isGm && <LeaveCampaign campaignId={id} name={campaign.name} home="/kob" />}
           </div>
         )}
-      </main>
+      </main></MentionsProvider>
       {!isGm && tab !== 'materiali' && <HandoutInbox campaignId={id} members={members} onOpenAll={() => go(`/c/${id}/materiali`)} />}
       {tab !== 'musica' && <MiniPlayer p={player} onOpen={() => go(`/c/${id}/musica`)} />}
       {isGm && <KbRollSheet open={npc} onClose={() => setNpc(false)} sheet={null} onRoll={rollNpc} busy={rolling.busy} content={content} />}

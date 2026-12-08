@@ -1,6 +1,6 @@
 import { PRIVACY_VERSION } from '../privacy'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { GmNote, AdminUser, AppInvite, AppNotification, DemoStatus, GameSession, Handout, KobEntryRow, PlayerNote, Spotlight, Adversary, Backend, Homebrew, Campaign, CampaignWithRole, Character, Countdown, Draft, Encounter, EncounterView, GameMap, MapToken, Media, PushDevice, ScreenState, Member, Recap, Roll, TagTeam, User } from '../types'
+import type { GmNote, WorldPage, AdminUser, AppInvite, AppNotification, DemoStatus, GameSession, Handout, KobEntryRow, PlayerNote, Spotlight, Adversary, Backend, Homebrew, Campaign, CampaignWithRole, Character, Countdown, Draft, Encounter, EncounterView, GameMap, MapToken, Media, PushDevice, ScreenState, Member, Recap, Roll, TagTeam, User } from '../types'
 
 function fail(error: { message: string } | null) {
   if (error) throw new Error(translate(error.message))
@@ -397,6 +397,11 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       const { data, error } = await sb.from('gm_notes').select('*').eq('campaign_id', campaignId).order('updated_at', { ascending: false })
       fail(error)
       return (data ?? []) as GmNote[]
+    },
+    async listWorldPages(campaignId) {
+      const { data, error } = await sb.rpc('world_pages', { p_campaign: campaignId })
+      fail(error)
+      return (data ?? []) as WorldPage[]
     },
     async saveGmNote(campaignId, n) {
       const { id, ...row } = n

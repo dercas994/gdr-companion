@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { Mention, MentionArea } from './Mentions'
 import { useApp } from '../App'
 import { useLiveList } from '../lib/liveList'
 import type { Member, Recap } from '../lib/types'
@@ -13,12 +14,13 @@ function Body({ text }: { text: string }) {
 }
 function inline(s: string) {
   const out: ReactNode[] = []
-  const re = /\*\*(.+?)\*\*|\*(.+?)\*|\n/g
+  const re = /\*\*(.+?)\*\*|\*(.+?)\*|@\[([^\]\n]{1,120})\]|\n/g
   let last = 0, m: RegExpExecArray | null, k = 0
   while ((m = re.exec(s))) {
     out.push(s.slice(last, m.index))
     if (m[1]) out.push(<b key={k++}>{m[1]}</b>)
     else if (m[2]) out.push(<i key={k++}>{m[2]}</i>)
+    else if (m[3]) out.push(<Mention key={k++} name={m[3].trim()} />)
     else out.push(<br key={k++} />)
     last = re.lastIndex
   }
@@ -102,8 +104,8 @@ function RecapEditor({ campaignId, recap, onClose, onSaved }: { campaignId: stri
       </div>
       <label className="field"><span>Titolo</span><input maxLength={140} value={r.title ?? ''} onChange={e => set({ title: e.target.value })} placeholder="La Gilda è caduta" /></label>
       <label className="field"><span>Cosa è successo</span>
-        <textarea rows={14} maxLength={40000} value={r.body ?? ''} onChange={e => set({ body: e.target.value })}
-          placeholder="Racconta la sessione. Lascia una riga vuota per andare a capo; **grassetto** e *corsivo* funzionano." />
+        <MentionArea rows={14} maxLength={40000} value={r.body ?? ''} onValue={v => set({ body: v })}
+          placeholder="Racconta la sessione. Lascia una riga vuota per andare a capo; **grassetto** e *corsivo* funzionano, e con @ colleghi PNG, luoghi e personaggi." />
       </label>
       <ErrorLine error={save.error} />
       <div className="row-gap end">

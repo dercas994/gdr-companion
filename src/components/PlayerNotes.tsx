@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { MentionArea, RichText } from './Mentions'
 import type { Backend, Member, PlayerNote, PlayerNoteKind } from '../lib/types'
 import { Spinner, useToast } from './ui'
 
@@ -110,14 +111,14 @@ function NoteCard({ n, author, onOpen }: { n: PlayerNote; author: string | null;
     <button type="button" className={`gn-card pk-${n.kind} ${n.shared ? 'shared' : ''}`} onClick={onOpen}>
       {head}
       <b>{n.title || <em>Senza titolo</em>}</b>
-      {n.body && <span className="gn-snip">{n.body.slice(0, 140)}{n.body.length > 140 ? '…' : ''}</span>}
+      {n.body && <span className="gn-snip">{n.body.replace(/@\[([^\]]+)\]/g, '$1').slice(0, 140)}{n.body.length > 140 ? '…' : ''}</span>}
     </button>
   )
   return (
     <article className={`gn-card pk-${n.kind} shared other`}>
       {head}
       <b>{n.title || <em>Senza titolo</em>}</b>
-      {n.body && <span className="gn-snip">{more || !long ? n.body : n.body.slice(0, 160) + '…'}</span>}
+      {n.body && (more || !long ? <RichText text={n.body} className="gn-snip pre" /> : <span className="gn-snip">{n.body.replace(/@\[([^\]]+)\]/g, '$1').slice(0, 160) + '…'}</span>)}
       {long && <button type="button" className="btn-link" onClick={() => setMore(m => !m)}>{more ? 'Meno' : 'Leggi tutto'}</button>}
     </article>
   )
@@ -164,7 +165,7 @@ function PlayerNoteEditor({ be, campaignId, note, onChange, onClose, onDelete }:
         <span className={`gn-state ${state}`} aria-live="polite">{state === 'saved' ? 'Salvato' : state === 'saving' ? 'Salvataggio…' : 'Modificato'}</span>
       </div>
       <input className="gn-title" value={n.title} maxLength={120} placeholder={k.title} onChange={e => edit({ title: e.target.value })} autoFocus={!n.title} aria-label="Titolo" />
-      <textarea ref={area} className="gn-body" value={n.body} maxLength={20000} placeholder={k.body} onChange={e => edit({ body: e.target.value })} aria-label="Testo" />
+      <MentionArea areaRef={area} className="gn-body" value={n.body} maxLength={20000} placeholder={`${k.body}\nScrivi @ per collegare una pagina del Mondo o un personaggio.`} onValue={v => edit({ body: v })} aria-label="Testo" />
       <div className="btn-row">
         <button className="btn btn-primary small" onClick={async () => { await flush(); onClose() }}>Chiudi</button>
         <button className="btn btn-danger small" onClick={onDelete}>Elimina</button>

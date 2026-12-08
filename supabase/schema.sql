@@ -2513,3 +2513,23 @@ do $$ begin
   alter publication supabase_realtime add table public.encounter_view;
 exception when duplicate_object then null; end $$;
 notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------------
+--  Mondo: gli appunti del master possono diventare pagine visibili ai
+--  giocatori (shared); "secret" resta solo del master.
+-- ---------------------------------------------------------------------
+alter table public.gm_notes add column if not exists shared boolean not null default false;
+alter table public.gm_notes add column if not exists secret text not null default '' check (char_length(secret) <= 20000);
+alter table public.gm_notes drop constraint if exists gm_notes_kind_check;
+alter table public.gm_notes add constraint gm_notes_kind_check check (kind in ('sessione','png','luogo','trama','nota','fazione','oggetto'));
+create or replace function public.world_pages(p_campaign uuid)
+returns table(id uuid, kind text, title text, body text, updated_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select n.id, n.kind, n.title, n.body, n.updated_at
+  from gm_notes n
+  where n.campaign_id = p_campaign and n.shared and is_member(p_campaign)
+  order by n.title
+$$;
+revoke all on function public.world_pages(uuid) from public, anon;
+grant execute on function public.world_pages(uuid) to authenticated;
+notify pgrst, 'reload schema';

@@ -2691,3 +2691,34 @@ body.screen-mode { overflow: hidden; background: #07060d; }
 @keyframes foe-hit { 0% { transform: translateX(0); box-shadow: 0 0 0 0 var(--c); } 10% { transform: translateX(-5px); } 20% { transform: translateX(5px); box-shadow: 0 0 18px 2px var(--c); } 30% { transform: translateX(-3px); } 40% { transform: translateX(2px); } 100% { transform: none; box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .foe.hit { animation: none; } }
 .btn-row.tight { display: inline-flex; gap: 0.4rem; margin: 0; }
+
+/* Menzioni @[Nome] */
+.mention { display: inline; padding: 0 0.15em; margin: 0; border: 0; border-bottom: 1px dashed currentColor; border-radius: 0; background: none; font: inherit; color: var(--accent, var(--hope)); cursor: pointer; text-decoration: none; }
+.mention:hover, .mention:focus-visible { background: color-mix(in srgb, var(--accent, var(--hope)) 14%, transparent); }
+.mention.m-pg { color: #9fc6ff; }
+.mention.m-avversario { color: #ef8f86; }
+.mention.missing { color: inherit; opacity: 0.75; border-bottom-style: dotted; cursor: default; }
+.mention-area { position: relative; }
+.mention-area > textarea { width: 100%; }
+.mention-pop { position: absolute; left: 0.5rem; right: 0.5rem; top: 2rem; z-index: 30; list-style: none; margin: 0; padding: 0.3rem; max-height: 16rem; overflow: auto; background: var(--bg-2, #1d1530); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 32px rgba(0,0,0,0.45); }
+.mention-pop button { display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: 0.75rem; padding: 0.5rem 0.65rem; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.mention-pop button.sel, .mention-pop button:hover { background: rgba(255,255,255,0.08); }
+.mention-pop small { opacity: 0.65; white-space: nowrap; }
+.mention-pop-empty { margin: 0.3rem 0 0; font-size: 0.85rem; opacity: 0.75; }
+.mention-links { display: flex; flex-wrap: wrap; gap: 0.3rem 0.7rem; margin: 0.2rem 0 0.6rem; font-size: 0.9rem; }
+.mention-links > span:first-child { opacity: 0.7; }
+.mention-kind { margin: -0.4rem 0 0.8rem; font-size: 0.85rem; opacity: 0.7; }
+.mention-secret { margin-top: 1rem; padding: 0.7rem 0.85rem; border: 1px dashed var(--line); border-radius: 10px; background: rgba(0,0,0,0.18); }
+.mention-pg { display: grid; gap: 0.8rem; justify-items: start; }
+.gn-secret-title { margin: 0.6rem 0 0.2rem; }
+.gn-secret { background: rgba(0,0,0,0.2); }
+.gn-world-hint { margin: 0 0 0.4rem; }
+
+/* Il Mondo visto dai giocatori */
+.world { display: grid; gap: 0.8rem; margin-bottom: 1.6rem; }
+.world-group h3 { margin: 0 0 0.45rem; font-size: 0.95rem; opacity: 0.8; font-weight: 600; }
+.world-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.55rem; }
+.world-card { display: grid; gap: 0.3rem; align-content: start; padding: 0.75rem 0.85rem; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,0.03); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, transform .2s; }
+.world-card:hover { border-color: var(--accent, var(--hope)); transform: translateY(-1px); }
+.world-card b { font-family: var(--font-display, inherit); font-size: 1.02rem; }
+.world-card span { font-size: 0.86rem; opacity: 0.75; line-height: 1.35; }

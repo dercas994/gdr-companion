@@ -21,7 +21,7 @@ const TYPE_IT: Record<string, string> = {
   Solo: 'Solitario', Standard: 'Avversario Base', Skulk: 'Sicario', Bruiser: 'Bruto', Leader: 'Condottiero',
   Minion: 'Seguace', Horde: 'Orda', Social: 'Controparte', Support: 'Supporto', Ranged: 'Tiratore',
 }
-const fmtAtk = (a: Adversary['atk']) => (typeof a === 'number' ? (a >= 0 ? `+${a}` : `−${-a}`) : String(a))
+export const fmtAtk = (a: Adversary['atk']) => (typeof a === 'number' ? (a >= 0 ? `+${a}` : `−${-a}`) : String(a))
 
 /** Tiro privato del master: niente database, nessun giocatore lo vede. */
 function localRoll(label: string, spec: { groups: { n: number; sides: number }[]; bonus: number }, kind: 'dice' | 'damage', type?: string, adv = false): Roll {
@@ -679,5 +679,20 @@ function ManualRoll({ roll, onClose, onDone }: { roll: Roll; onClose: () => void
         <button className="btn btn-primary" disabled={!ok}>Mostra il risultato</button>
       </form>
     </Sheet>
+  )
+}
+
+/** Scheda essenziale di un avversario (per le menzioni negli appunti). */
+export function AdversaryStat({ a }: { a: Adversary }) {
+  return (
+    <div className="best-detail">
+      <p className="bd-line"><b>{a.type_it}, rango {a.tier}</b>: Difficoltà {a.difficulty}</p>
+      {a.desc && <p className="bd-desc">{a.desc}</p>}
+      <p className="bd-line">Soglie {a.thresholds ? `${a.thresholds[0]}/${a.thresholds[1]}/${massiveThreshold(a.thresholds[1])}` : 'nessuna'}, PF {a.hp}, Stress {a.stress}, attacco {fmtAtk(a.atk)}, {a.weapon} ({RANGE_IT[a.range] ?? a.range}) {a.damage} {DMG_IT(a.damage_type)}</p>
+      {a.experience && <p className="bd-line">Esperienza: {a.experience}</p>}
+      <ul className="bd-feats">
+        {a.features.map((f, i) => <li key={i}><b>{f.name}</b> <span className="uf-kind">{KIND_IT[f.kind]}</span><FeatureText text={f.text} /></li>)}
+      </ul>
+    </div>
   )
 }

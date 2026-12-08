@@ -424,11 +424,17 @@ export interface GameSession { id: string; campaign_id: string; starts_at: strin
 export interface UpcomingSession { id: string; campaign_id: string; starts_at: string; campaign_name: string; game: string }
 /** Riflettore di Daggerheart: id = id del PG, 'gm' = il master, null = nessuno. */
 export interface Spotlight { id: string | null; at?: string; by?: string; counts?: Record<string, number> }
-export type GmNoteKind = 'sessione' | 'png' | 'luogo' | 'trama' | 'nota'
+export type GmNoteKind = 'sessione' | 'png' | 'luogo' | 'fazione' | 'oggetto' | 'trama' | 'nota'
 export type PlayerNoteKind = 'nota' | 'persona' | 'luogo' | 'indizio' | 'obiettivo'
 /** Appunto di un giocatore: privato, oppure condiviso con tutto il tavolo. */
 export interface PlayerNote { id: string; campaign_id: string; user_id: string; kind: PlayerNoteKind; title: string; body: string; shared: boolean; created_at: string; updated_at: string }
-export interface GmNote { id: string; campaign_id: string; kind: GmNoteKind; title: string; body: string; pinned: boolean; created_at: string; updated_at: string }
+export interface GmNote { id: string; campaign_id: string; kind: GmNoteKind; title: string; body: string; pinned: boolean; created_at: string; updated_at: string
+  /** Pagina del Mondo: la vedono anche i giocatori (solo titolo e testo). */
+  shared?: boolean
+  /** Parte segreta, solo del master. */
+  secret?: string }
+/** Pagina del Mondo come la vedono i giocatori. */
+export interface WorldPage { id: string; kind: GmNoteKind; title: string; body: string; updated_at: string }
 
 export interface DemoStatus { open: boolean; epoch: number }
 
@@ -528,7 +534,8 @@ export interface Backend {
   listGameContent(game: string, kind?: string): Promise<{ kind: string; id: string; data: any }[]>
   /** Appunti del master (solo master). */
   listGmNotes(campaignId: string): Promise<GmNote[]>
-  saveGmNote(campaignId: string, n: Partial<Pick<GmNote, 'id' | 'kind' | 'title' | 'body' | 'pinned'>>): Promise<GmNote>
+  saveGmNote(campaignId: string, n: Partial<Pick<GmNote, 'id' | 'kind' | 'title' | 'body' | 'pinned' | 'shared' | 'secret'>>): Promise<GmNote>
+  listWorldPages(campaignId: string): Promise<WorldPage[]>
   deleteGmNote(id: string): Promise<void>
   /** Date proposte e confermate da poco a venire (le passate da più di 6 ore restano fuori). */
   listSessions(campaignId: string): Promise<GameSession[]>

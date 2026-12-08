@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { MentionArea, RichText } from './Mentions'
 import { createPortal } from 'react-dom'
 import type { Handout, Member } from '../lib/types'
 import { useLiveList } from '../lib/liveList'
@@ -65,7 +66,7 @@ export function HandoutsTab({ campaignId, isGm, members }: { campaignId: string;
               <span className="ho-meta">
                 <b>{h.title || <em>Senza titolo</em>}</b>
                 <span className="ho-aud">{audience(h, members, user.id)}{h.sent_at && ` · ${when(h.sent_at)}`}</span>
-                {h.body && <span className="ho-snip">{h.body.slice(0, 110)}{h.body.length > 110 ? '…' : ''}</span>}
+                {h.body && <span className="ho-snip">{h.body.replace(/@\[([^\]]+)\]/g, '$1').slice(0, 110)}{h.body.length > 110 ? '…' : ''}</span>}
               </span>
             </button>
             {isGm && (
@@ -91,7 +92,7 @@ function HandoutView({ h }: { h: Handout }) {
   return (
     <div className="ho-view">
       {h.image_url && <a href={h.image_url} target="_blank" rel="noopener"><img src={h.image_url} alt={h.title} /></a>}
-      {h.body && <p className="pre">{h.body}</p>}
+      {h.body && <RichText text={h.body} />}
     </div>
   )
 }
@@ -128,7 +129,7 @@ function HandoutEditor({ campaignId, members, h, onDone }: { campaignId: string;
   return (
     <article className="ho-editor panel">
       <input className="gn-title" value={title} maxLength={120} placeholder="La lettera del barone" onChange={e => setTitle(e.target.value)} aria-label="Titolo" autoFocus />
-      <textarea className="gn-body" value={body} maxLength={20000} rows={5} placeholder="Il testo che leggeranno i giocatori. Puoi anche lasciarlo vuoto e mandare solo un’immagine." onChange={e => setBody(e.target.value)} aria-label="Testo" />
+      <MentionArea className="gn-body" value={body} maxLength={20000} rows={5} placeholder="Il testo che leggeranno i giocatori. Puoi anche lasciarlo vuoto e mandare solo un’immagine. Con @ colleghi una pagina del Mondo." onValue={setBody} aria-label="Testo" />
       <div className="ho-img">
         {image ? <>
           <img src={image} alt="" />
@@ -174,7 +175,7 @@ export function HandoutInbox({ campaignId, members, onOpenAll }: { campaignId: s
   useEffect(() => { setZoom(false); setSkip(false) }, [h?.id])
   if (!h) return null
   const done = () => { const s = new Set(seen); s.add(h.id); saveSeen(user.id, s); setSeen(s) }
-  const lines = h.body ? h.body.split('\n') : []
+  const lines = h.body ? h.body.replace(/@\[([^\]]+)\]/g, '$1').split('\n') : []
   // l'inchiostro compare riga per riga, dopo che la pergamena si è aperta e avvicinata
   const ink = (i: number) => ({ '--d': `${2.35 + Math.min(i, 14) * 0.22}s` }) as CSSProperties
   const endAt = 2.35 + Math.min(lines.length + 1, 15) * 0.22
