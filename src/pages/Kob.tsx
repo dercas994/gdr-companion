@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { GearGlyph } from '../components/GearArt'
 import { TabsNav } from '../components/TabsNav'
 import { useApp } from '../App'
 import { useCampaignLive } from '../lib/live'
@@ -253,11 +254,23 @@ export function KbCharacterPage({ id }: { id: string }) {
             <h2>Difetti</h2>
             <p className="kb-flaws">{s.difetti.length ? s.difetti.join(', ') : '—'}</p>
             <p className="hint">Non danno regole: dicono come interpretarlo.</p>
-            <h2>Bacchetta</h2>
-            <p>{s.bacchetta?.legno || '—'}{s.bacchetta?.nucleo ? `, nucleo di ${s.bacchetta.nucleo}` : ''}</p>
-            <p className="hint">{[s.bacchetta?.legnoStat && `+1 magia di ${statName(s.bacchetta.legnoStat)}`, s.bacchetta?.nucleoStat && `+1 magia di ${statName(s.bacchetta.nucleoStat)}`].filter(Boolean).join(', ')}</p>
-            <h2>Scopa</h2>
-            <p>{s.scopa?.marca || '—'}{s.scopa?.nome ? ` “${s.scopa.nome}”` : ''}</p>
+            <div className="kb-relic wand">
+              <GearGlyph kind="wand" />
+              <div>
+                <small>Bacchetta</small>
+                <b>{s.bacchetta?.legno || '—'}</b>
+                {s.bacchetta?.nucleo && <span>nucleo di {s.bacchetta.nucleo}</span>}
+                <em>{[s.bacchetta?.legnoStat && `+1 magia di ${statName(s.bacchetta.legnoStat)}`, s.bacchetta?.nucleoStat && `+1 magia di ${statName(s.bacchetta.nucleoStat)}`].filter(Boolean).join(', ')}</em>
+              </div>
+            </div>
+            <div className="kb-relic broom">
+              <GearGlyph kind="broom" />
+              <div>
+                <small>Scopa</small>
+                <b>{s.scopa?.nome ? `“${s.scopa.nome}”` : s.scopa?.marca || '—'}</b>
+                {s.scopa?.nome && s.scopa?.marca && <span>{s.scopa.marca}</span>}
+              </div>
+            </div>
             {broom && <p className="hint">{broom.pilot}. Solo in sella: {broom.text}</p>}
           </div>
         </section>

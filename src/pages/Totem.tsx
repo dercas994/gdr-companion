@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { GearGlyph, itemKind } from '../components/GearArt'
 import { TabsNav } from '../components/TabsNav'
 import { useApp } from '../App'
 import { useCampaignLive } from '../lib/live'
@@ -243,7 +244,7 @@ export function TtCharacterPage({ id }: { id: string }) {
             <h2>Quali oggetti hai con te?</h2>
             <ul className="tt-items">
               {s.oggetti.map((o, i) => (
-                <li key={i}>{canEdit
+                <li key={i}><GearGlyph kind={itemKind(o)} />{canEdit
                   ? <BlurInput value={o} placeholder={['Una torcia', 'Il diario del nonno', 'Un rosario spezzato'][i] ?? 'Un oggetto'} aria-label={`Oggetto ${i + 1}`} onCommit={v => patchData({ oggetti: s.oggetti.map((x, j) => (j === i ? v : x)) })} />
                   : <span>{o || '—'}</span>}</li>
               ))}

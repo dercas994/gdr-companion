@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { GearGlyph, itemKind, type GearKind } from '../components/GearArt'
 import { useApp } from '../App'
 import type { Character, Roll } from '../lib/types'
 import { useCampaignLive } from '../lib/live'
@@ -206,6 +207,11 @@ export function WsCharacterPage({ id }: { id: string }) {
 }
 
 /** Aspetto o tracciato temporaneo: tracciato sempre segnabile, testo modificabile con la matita. */
+const RES_GLYPH: Record<ResKind, GearKind> = { recupero: 'cog', campioni: 'jar', sussurri: 'wisp', carte: 'map' }
+function wsGlyph(kind: string, name: string): GearKind {
+  return kind === 'attrezzatura' ? itemKind(name) : ({ tratto: 'spark', famiglio: 'paw', bonus: 'spark', ferita: 'drop', progetto: 'compass', altro: 'knot' } as Record<string, GearKind>)[kind] ?? 'knot'
+}
+
 function TrackCard<K extends string>({ item, kinds, canEdit, onChange, onDelete }: {
   item: { id: string; name: string; kind: K; track: Box[]; details: string }
   kinds: Record<K, string>; canEdit: boolean
@@ -235,6 +241,7 @@ function TrackCard<K extends string>({ item, kinds, canEdit, onChange, onDelete 
       ) : (
         <>
           <header className="ws-card-head">
+            <GearGlyph kind={wsGlyph(item.kind, item.name)} />
             <h3>{item.name || 'Senza nome'}</h3>
             <span className="ws-kind">{kinds[item.kind]}</span>
             {canEdit && <button className="icon-btn small" onClick={() => setEdit(true)} aria-label={`Modifica ${item.name}`}>✎</button>}
@@ -301,7 +308,7 @@ function ResourceBox({ kind, s, canEdit, patchData }: { kind: ResKind; s: WsShee
   const set = (l: typeof list) => patchData({ res: { ...s.res, [kind]: l } })
   return (
     <div className={`ws-res r-${kind}`}>
-      <h3>{meta.name} <small>{list.length || ''}</small></h3>
+      <h3><GearGlyph kind={RES_GLYPH[kind]} />{meta.name} <small>{list.length || ''}</small></h3>
       {list.length === 0 && <p className="empty">Niente</p>}
       <ul>
         {list.map(r => (

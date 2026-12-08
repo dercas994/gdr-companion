@@ -474,3 +474,17 @@ body.theme-gc .hub-hello h1 { background: linear-gradient(100deg, #F3EEE2 40%, #
 @media (prefers-reduced-motion: reduce) { .ws-hook { animation: none; } }
 .ws-asp-size { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
 .ws-scene-aspects .ws-card-text::first-letter { text-transform: uppercase; }
+
+/* glifi su aspetti e risorse */
+.ws-card-head { align-items: center; }
+.ws-card-head .gear-glyph { width: 36px; height: 36px; flex: none; --gc: var(--hope); }
+.ws-card-head .gear-glyph svg { width: 21px; height: 21px; }
+.ws-card.k-attrezzatura .gear-glyph { --gc: #D6A56A; }
+.ws-card.k-famiglio .gear-glyph, .ws-card.k-bonus .gear-glyph { --gc: #B79BE8; }
+.ws-card.k-ferita .gear-glyph { --gc: #E07A5F; }
+.ws-card.k-progetto .gear-glyph { --gc: #7FB7DA; }
+.ws-res h3 { align-items: center; justify-content: flex-start; gap: 0.5rem; }
+.ws-res h3 small { margin-left: auto; }
+.ws-res h3 .gear-glyph { width: 32px; height: 32px; flex: none; }
+.ws-res h3 .gear-glyph svg { width: 19px; height: 19px; }
+.ws-res.r-recupero .gear-glyph { --gc: #D6A56A; } .ws-res.r-campioni .gear-glyph { --gc: #8FD19E; } .ws-res.r-sussurri .gear-glyph { --gc: #B79BE8; } .ws-res.r-carte .gear-glyph { --gc: #7FB7DA; }

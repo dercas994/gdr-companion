@@ -1,6 +1,6 @@
 /** Disegni per armi e armature: un glifo per famiglia d'arma, la portata a tacche, il danno in grande. */
 
-export type GearKind = 'sword' | 'dagger' | 'axe' | 'hammer' | 'spear' | 'scythe' | 'bow' | 'gun' | 'staff' | 'wand' | 'rune' | 'shield' | 'fist' | 'whip' | 'chakram' | 'wheel' | 'cloak' | 'claw' | 'armor' | 'bag' | 'spark' | 'potion'
+export type GearKind = 'sword' | 'dagger' | 'axe' | 'hammer' | 'spear' | 'scythe' | 'bow' | 'gun' | 'staff' | 'wand' | 'rune' | 'shield' | 'fist' | 'whip' | 'chakram' | 'wheel' | 'cloak' | 'claw' | 'armor' | 'bag' | 'spark' | 'potion' | 'paw' | 'drop' | 'compass' | 'cog' | 'jar' | 'wisp' | 'map' | 'torch' | 'book' | 'key' | 'eye' | 'cross' | 'lantern' | 'broom' | 'harpoon' | 'knot'
 
 const RULES: [GearKind, RegExp][] = [
   ['wheel', /wheelchair|carrozzina|sedia/i],
@@ -9,6 +9,7 @@ const RULES: [GearKind, RegExp][] = [
   ['gun', /pistol|rifle|revolver|cannon|arquebus|blunderbuss|serpentine|gunblade|pistola|fucile|archibugio|trombone|cannone|rivoltella/i],
   ['bow', /bow|arbalest|sling|arco|balestra|fionda/i],
   ['scythe', /scythe|falce/i],
+  ['harpoon', /harpoon|arpion|fiocina/i],
   ['spear', /spear|lance|pike|halberd|polearm|javelin|corbin|dart|trident|lancia|picca|alabarda|giavellott|dardo|asta/i],
   ['axe', /axe|labrys|hatchet|ascia|accetta|scure/i],
   ['hammer', /hammer|mace|maul|flail|baton|shillelagh|pick|club|martello|mazza|mazzafrusto|piccone|randello|manganello/i],
@@ -25,7 +26,21 @@ const RULES: [GearKind, RegExp][] = [
 
 /** Oggetto generico dello zaino: pozione, borsa o simile. */
 export function itemKind(name: string): GearKind {
-  return /pozion|elisir|tonic|fiala|potion|filtro|unguento/i.test(name) ? 'potion' : /rune|runa|gemma|anell|amulet|talisman|ciondol|pietra|cristall/i.test(name) ? 'rune' : 'bag'
+  const t: [GearKind, RegExp][] = [
+    ['potion', /pozion|elisir|tonic|fiala|potion|filtro|unguento|boccett/i],
+    ['torch', /torcia|fiaccola|candel|fiammifer/i],
+    ['lantern', /lanterna|lume/i],
+    ['book', /libro|diario|tomo|quaderno|taccuino|grimorio|bibbia|lettera|pergamena/i],
+    ['key', /chiave|grimaldell/i],
+    ['cross', /rosario|croce|crocifiss|santino|reliquia/i],
+    ['map', /mappa|carta nautica|pianta/i],
+    ['compass', /bussola|sestante/i],
+    ['rune', /rune|runa|gemma|anell|amulet|talisman|ciondol|pietra|cristall|medaglion/i],
+    ['eye', /occhi|lente|cannocchiale|specchio/i],
+    ['knot', /corda|fune|catena/i],
+  ]
+  for (const [k, re] of t) if (re.test(name)) return k
+  return RULES.some(([, re]) => re.test(name)) ? gearKind(name) : 'bag'
 }
 
 export function gearKind(name: string, nameEn?: string): GearKind {
@@ -56,6 +71,22 @@ const P: Record<GearKind, JSX.Element> = {
   bag: <><path d="M11 10 Q9 5 13 4 H19 Q23 5 21 10" /><path d="M8 12 Q6 10 9 10 H23 Q26 10 24 12 L26 24 Q26 28 22 28 H10 Q6 28 6 24 Z" /><path d="M13 16 H19" /></>,
   spark: <><path d="M16 3 L18.6 13.4 L29 16 L18.6 18.6 L16 29 L13.4 18.6 L3 16 L13.4 13.4 Z" /></>,
   potion: <><path d="M13 4 H19 M14 4 V11 L8 21 Q6 28 13 28 H19 Q26 28 24 21 L18 11 V4" /><path d="M9.5 19 H22.5" opacity=".6" /></>,
+  paw: <><circle cx="16" cy="21" r="5.5" /><circle cx="8.5" cy="13" r="2.6" /><circle cx="13" cy="8" r="2.6" /><circle cx="19" cy="8" r="2.6" /><circle cx="23.5" cy="13" r="2.6" /></>,
+  drop: <><path d="M16 4 Q24 15 24 20 A8 8 0 0 1 8 20 Q8 15 16 4 Z" /><path d="M12.5 20.5 A3.5 3.5 0 0 0 16 24" opacity=".6" /></>,
+  compass: <><circle cx="16" cy="16" r="11" /><path d="M16 8 L19 16 L16 24 L13 16 Z" /><path d="M16 3 V5 M16 27 V29 M3 16 H5 M27 16 H29" opacity=".6" /></>,
+  cog: <><circle cx="16" cy="16" r="4" /><path d="M16 4 V8 M16 24 V28 M4 16 H8 M24 16 H28 M7.5 7.5 L10.3 10.3 M21.7 21.7 L24.5 24.5 M24.5 7.5 L21.7 10.3 M10.3 21.7 L7.5 24.5" /><circle cx="16" cy="16" r="8.5" /></>,
+  jar: <><path d="M11 4 H21 M12 4 V8 Q7 10 7 16 V25 Q7 28 10 28 H22 Q25 28 25 25 V16 Q25 10 20 8 V4" /><path d="M13 22 Q16 15 19 22 Q16 20 13 22 Z" /></>,
+  wisp: <><path d="M16 27 Q8 22 12 15 Q14 11 12 6 Q20 9 20 15 Q22 12 21 9 Q27 15 23 22 Q21 26 16 27 Z" /><path d="M15 21 Q14 18 16 16" opacity=".6" /></>,
+  map: <><path d="M4 8 L11 5 L21 8 L28 5 V24 L21 27 L11 24 L4 27 Z" /><path d="M11 5 V24 M21 8 V27" opacity=".6" /><path d="M14 14 L17 17 M17 14 L14 17" /></>,
+  torch: <><path d="M13 14 H19 L17.5 28 H14.5 Z" /><path d="M16 12 Q11 9 14 4 Q15 7 17 7 Q16 4 18 3 Q22 9 16 12 Z" /></>,
+  book: <><path d="M5 6 Q10 4 16 7 Q22 4 27 6 V26 Q22 24 16 27 Q10 24 5 26 Z" /><path d="M16 7 V27" /><path d="M8.5 11 Q11 10 13 11 M8.5 15 Q11 14 13 15" opacity=".6" /></>,
+  key: <><circle cx="10" cy="11" r="5.5" /><path d="M14 15 L27 28 M22 23 L25 20 M19 20 L21.5 17.5" /></>,
+  eye: <><path d="M3 16 Q16 4 29 16 Q16 28 3 16 Z" /><circle cx="16" cy="16" r="4.5" /><circle cx="16" cy="16" r="1.4" /></>,
+  cross: <><path d="M16 3 V29 M9 10 H23" /><circle cx="16" cy="10" r="1.5" opacity=".6" /></>,
+  lantern: <><path d="M12 6 H20 M13 6 Q16 2 19 6" /><path d="M10 9 H22 L21 25 H11 Z" /><path d="M9 25 H23" /><path d="M16 13 Q13.5 17 16 21 Q18.5 17 16 13 Z" /></>,
+  broom: <><path d="M25 4 L13 18" /><path d="M13 18 Q8 18 5 26 Q3 29 6 28 Q14 26 15 21 Z" /><path d="M8 24 L11 21 M10 26 L13 22.5" opacity=".6" /></>,
+  harpoon: <><path d="M6 27 L24 9" /><path d="M24 9 L28 4 M24 9 L21 6 M24 9 L27 12" /><path d="M9 21 Q5 17 8 13" opacity=".7" /></>,
+  knot: <><path d="M8 24 Q4 16 12 12 Q20 8 20 16 Q20 24 12 20 Q4 16 12 8 M20 16 Q24 22 28 18" /></>,
   armor: <><path d="M10 5 L16 8 L22 5 L27 9 L24 15 V27 H8 V15 L5 9 Z" /><path d="M16 8 V27" opacity=".6" /></>,
 }
 
