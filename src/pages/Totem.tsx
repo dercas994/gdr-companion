@@ -256,10 +256,12 @@ export function TtCharacterPage({ id }: { id: string }) {
         <h2 className="tt-row-title">Traumi <small>{s.traumi.filter(Boolean).length} di {max}</small></h2>
         <div className="tt-cards3">
           {traumi.map((t, i) => (
-            <section key={i} className={`tt-slot trauma ${t ? 'on' : ''}`}>
-              <h3>Trauma {i + 1}</h3>
+            <section key={i} className={`tt-slot tarot trauma ${t ? 'on' : ''}`}>
+              <span className="tarot-num">{ROMAN_T[i + 1]}</span>
+              <TarotArt kind="trauma" on={!!t} />
               {canEdit ? <BlurArea rows={3} value={t} placeholder="Cosa ti ha lasciato lo Spirito" aria-label={`Trauma ${i + 1}`}
                 onCommit={v => { const n = traumi.slice(); n[i] = v; while (n.length && !n[n.length - 1]) n.pop(); patchData({ traumi: n }) }} /> : <p>{t || '—'}</p>}
+              <h3>Il Trauma</h3>
             </section>
           ))}
         </div>
@@ -268,10 +270,12 @@ export function TtCharacterPage({ id }: { id: string }) {
         <h2 className="tt-row-title">Nodi</h2>
         <div className="tt-cards3">
           {nodi.map((n, i) => (
-            <section key={i} className={`tt-slot knot ${n ? 'on' : ''}`}>
-              <h3>Nodo {i + 1}</h3>
+            <section key={i} className={`tt-slot tarot knot ${n ? 'on' : ''}`}>
+              <span className="tarot-num">{ROMAN_T[i + 1]}</span>
+              <TarotArt kind="knot" on={!!n} />
               {canEdit ? <BlurArea rows={3} value={n} placeholder="Un indizio legato allo Spirito" aria-label={`Nodo ${i + 1}`}
                 onCommit={v => { const x = nodi.slice(); x[i] = v; while (x.length && !x[x.length - 1]) x.pop(); patchData({ nodi: x }) }} /> : <p>{n || '—'}</p>}
+              <h3>Il Nodo</h3>
             </section>
           ))}
         </div>
@@ -411,5 +415,20 @@ export function TtWizardPage({ campaignId }: { campaignId: string }) {
         </div>
       </main>
     </>
+  )
+}
+
+const ROMAN_T = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
+
+/** Arcano disegnato per le carte di Traumi e Nodi. */
+function TarotArt({ kind, on }: { kind: 'trauma' | 'knot'; on: boolean }) {
+  return (
+    <svg className={`tarot-art ${on ? 'on' : ''}`} viewBox="0 0 80 56" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M40 4 V10 M40 46 V52 M14 28 H20 M60 28 H66" opacity=".5" />
+      <circle cx="40" cy="28" r="17" opacity=".35" />
+      {kind === 'trauma'
+        ? <><path d="M22 28 Q40 12 58 28 Q40 44 22 28 Z" /><circle cx="40" cy="28" r="5.5" /><path d="M44 12 L39 22 L44 26 L37 40" className="crack" /></>
+        : <><path d="M26 34 Q20 22 32 18 Q44 14 44 26 Q44 38 32 32 Q22 27 32 16 M44 26 Q50 34 58 28" /><path d="M24 40 Q40 46 56 40" opacity=".6" /></>}
+    </svg>
   )
 }

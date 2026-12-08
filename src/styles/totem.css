@@ -279,3 +279,14 @@ body.theme-tt .chip.sel { border-color: var(--hope); background: rgba(185, 140, 
 .tt-items li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.55rem; }
 .tt-items .gear-glyph { width: 32px; height: 32px; --gc: #5A3A8A; color: #5A3A8A; background: radial-gradient(circle at 35% 30%, #fff, #e2d8f0); box-shadow: 0 0 0 1px rgba(90, 58, 138, 0.5); }
 .tt-items .gear-glyph svg { width: 19px; height: 19px; }
+
+/* ---------- traumi e nodi come tarocchi ---------- */
+.tt-slot.tarot { display: grid; grid-template-rows: auto auto 1fr auto; gap: 0.35rem; min-height: 13rem; padding: 0.8rem 0.85rem 0.6rem; border-radius: 10px; background: linear-gradient(180deg, #F3ECDD, #E5DAC3); box-shadow: inset 0 0 0 4px #F3ECDD, inset 0 0 0 5px rgba(27, 21, 32, 0.55), inset 0 0 0 8px #F3ECDD, inset 0 0 0 9px rgba(27, 21, 32, 0.25), 0 10px 22px -12px rgba(0,0,0,0.7); }
+.tt-slot.tarot h3 { margin: 0 -0.85rem -0.6rem; padding: 0.4rem 0.8rem 0.55rem; border-radius: 0 0 10px 10px; font-size: 1rem; letter-spacing: 0.06em; }
+.tarot-num { justify-self: center; font-family: var(--f-display); font-size: 1.05rem; color: #5A3A8A; letter-spacing: 0.1em; }
+.tarot-art { justify-self: center; width: min(62%, 130px); height: auto; color: rgba(27, 21, 32, 0.35); transition: color .4s, filter .4s; }
+.tarot-art.on { color: #5A3A8A; }
+.tt-slot.trauma .tarot-art.on { color: #9E2B25; filter: drop-shadow(0 0 6px rgba(196, 69, 59, 0.35)); }
+.tarot-art .crack { stroke-width: 1.8; }
+.tt-slot.tarot textarea, .tt-slot.tarot p { text-align: center; }
+.tt-slot.tarot.trauma.on { box-shadow: inset 0 0 0 4px #F3ECDD, inset 0 0 0 5px rgba(158, 43, 37, 0.7), inset 0 0 0 8px #F3ECDD, inset 0 0 0 9px rgba(158, 43, 37, 0.3), 0 0 22px rgba(196, 69, 59, 0.35); }
