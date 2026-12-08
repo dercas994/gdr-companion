@@ -27,7 +27,8 @@ const RULES: [GearKind, RegExp][] = [
 /** Oggetto generico dello zaino: pozione, borsa o simile. */
 export function itemKind(name: string): GearKind {
   const t: [GearKind, RegExp][] = [
-    ['potion', /pozion|elisir|tonic|fiala|potion|filtro|unguento|boccett/i],
+    ['potion', /pozion|pozz|elisir|tonic|fiala|potion|filtro|unguento|boccett|liquore|veleno|antidoto/i],
+    ['mask', /maschera|cappuccio|velo/i],
     ['torch', /torcia|fiaccola|candel|fiammifer/i],
     ['lantern', /lanterna|lume/i],
     ['book', /libro|diario|tomo|quaderno|taccuino|grimorio|bibbia|lettera|pergamena/i],

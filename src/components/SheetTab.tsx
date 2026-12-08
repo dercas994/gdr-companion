@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { Backpack } from './Backpack'
 import { CondToggles } from './Conditions'
 import { ArmorBadge, Burden, DamageBig, GearGlyph, RangeGauge, gearKind } from './GearArt'
 import { ROMAN } from './Rank'
@@ -205,27 +206,10 @@ export function SheetTab({ c, canEdit, canCreate = false, patch, onRoll, onDamag
       </section>
 
       <section>
-        <div className="section-head">
-          <h2>Zaino</h2>
-          {canCreate && <HbAddButtons kinds={['item', 'weapon', 'armor']} onAdd={setHbEditing} />}
-        </div>
-        <div className="gold">
-          {(['handfuls', 'bags', 'chests'] as const).map(k => (
-            <div key={k} className={`gold-item g-${k}`}>
-              <span className="gold-ico" aria-hidden="true" />
-              <span>{{ handfuls: 'Manciate', bags: 'Sacchi', chests: 'Forzieri' }[k]}</span>
-              {canEdit ? <Stepper value={d.gold[k]} min={0} max={10} onChange={n => setData({ gold: { ...d.gold, [k]: n } })} /> : <b>{d.gold[k]}</b>}
-            </div>
-          ))}
-        </div>
-        {pack.length > 0 && (
-          <div className="hb-list pack">
-            {pack.map(h => <HbCard key={h.id} h={h} c={c} ops={ops} canEdit={canEdit} canCreate={canCreate} onEdit={setHbEditing} play={play} collapsed />)}
-          </div>
-        )}
-        {pack.length === 0 && canCreate && <p className="empty">Oggetti, armi e armature homebrew che assegni a questo personaggio compaiono qui.</p>}
-        <p className="field-title">Altro nello zaino</p>
-        <LazyText value={d.inventory} disabled={!canEdit} rows={3} placeholder="Una torcia, 15 metri di corda, provviste di base" onSave={v => setData({ inventory: v })} />
+        <Backpack text={d.inventory ?? ''} gold={d.gold} canEdit={canEdit} onText={v => setData({ inventory: v })} onGold={g => setData({ gold: g })}
+          extraCount={pack.length}
+          addButtons={canCreate ? <HbAddButtons kinds={['item', 'weapon', 'armor']} onAdd={setHbEditing} /> : undefined}
+          extra={pack.length > 0 ? <div className="hb-list pack">{pack.map(h => <HbCard key={h.id} h={h} c={c} ops={ops} canEdit={canEdit} canCreate={canCreate} onEdit={setHbEditing} play={play} collapsed />)}</div> : undefined} />
       </section>
 
       <section>
