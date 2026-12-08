@@ -2810,3 +2810,7 @@ body.screen-mode { overflow: hidden; background: #07060d; }
 .hb-item header > .gear-glyph svg { width: 20px; height: 20px; }
 .hb-item header > .armor-badge { --gc: #A9B7C9; width: 30px; height: 35px; flex: none; }
 .hb-item header > .armor-badge b { font-size: 1rem; }
+/* il nome del dominio in alto, lontano dall'etichetta del tipo */
+.dcard-art { height: 104px; }
+.dcard-domain { top: 15px; bottom: auto; }
+.dcard-art-sig { margin-top: 22px; width: 50px; height: 50px; }
