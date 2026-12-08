@@ -315,3 +315,34 @@ export function TagTeamFx({ a, b, success, crit, total, difficulty, onDone }: {
     document.body,
   )
 }
+
+/**
+ * Colpo subito: quando i PF segnati salgono di 2 o più tutto insieme, tre graffi attraversano lo schermo.
+ * 3 PF = danno Grave, 4 = Massiccio (con lo schermo che trema).
+ */
+export function HitFx({ marked }: { marked: number }) {
+  const prev = useRef(marked)
+  const [fx, setFx] = useState<{ id: number; n: number } | null>(null)
+  useEffect(() => {
+    const d = marked - prev.current
+    prev.current = marked
+    if (d < 2) return
+    const id = Date.now()
+    setFx({ id, n: d })
+    navigator.vibrate?.(d >= 4 ? [80, 40, 160] : d >= 3 ? [60, 30, 90] : [50])
+    if (d >= 4) { document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 700) }
+    const t = setTimeout(() => setFx(f => (f?.id === id ? null : f)), 1900)
+    return () => clearTimeout(t)
+  }, [marked])
+  if (!fx) return null
+  const label = fx.n >= 4 ? 'Danno Massiccio' : fx.n >= 3 ? 'Danno Grave' : 'Danno Maggiore'
+  return createPortal(
+    <div className={`hitfx n${Math.min(fx.n, 4)}`} key={fx.id} aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        {[0, 1, 2].slice(0, fx.n >= 3 ? 3 : 2).map(i => <path key={i} className="claw" style={{ ['--i' as string]: i }} d={`M${24 + i * 18} 6 Q${44 + i * 18} 46 ${40 + i * 18} 94`} pathLength={1} />)}
+      </svg>
+      <p className="hitfx-label">{label}<small>{fx.n} PF</small></p>
+    </div>,
+    document.body,
+  )
+}

@@ -2880,3 +2880,19 @@ body.screen-mode { overflow: hidden; background: #07060d; }
 .world-card.has-img { padding-top: 0; overflow: hidden; }
 .world-card img { width: calc(100% + 1.7rem); height: 110px; object-fit: cover; margin: 0 -0.85rem 0.3rem; }
 .mention-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; margin: -0.2rem 0 0.8rem; border: 1px solid var(--line); }
+
+/* ---------- colpo subito ---------- */
+.hitfx { position: fixed; inset: 0; z-index: 90; pointer-events: none; display: grid; place-items: center; animation: hitfx-bg 1.9s ease-out forwards; }
+.hitfx svg { position: absolute; inset: 8% 12%; width: 76%; height: 84%; overflow: visible; }
+.hitfx .claw { fill: none; stroke: #ff5a4e; stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 6px rgba(255, 70, 60, 0.9)); animation: claw 0.42s cubic-bezier(.2,.8,.2,1) calc(var(--i) * 0.07s) forwards, claw-fade 1.2s ease-in 0.7s forwards; }
+.hitfx.n4 .claw { stroke-width: 1.7; stroke: #ff3b30; }
+.hitfx-label { position: relative; display: grid; justify-items: center; margin: 0; padding: 0.4rem 1.2rem; border-radius: 14px; background: rgba(20, 6, 8, 0.55); backdrop-filter: blur(2px); font-family: var(--f-display); font-size: 2rem; color: #fff; text-shadow: 0 0 18px rgba(255, 60, 50, 0.9), 0 2px 0 #000; opacity: 0; animation: hit-label 1.7s ease-out 0.25s forwards; }
+.hitfx-label small { font-family: var(--f-ui); font-size: 0.9rem; color: #ffb3ad; }
+.hitfx.n4 .hitfx-label { font-size: 2.5rem; }
+@keyframes claw { to { stroke-dashoffset: 0; } }
+@keyframes claw-fade { to { opacity: 0; } }
+@keyframes hit-label { 0% { opacity: 0; transform: scale(1.4); } 18% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes hitfx-bg { 0% { background: rgba(160, 20, 20, 0); } 12% { background: rgba(160, 20, 20, 0.28); } 100% { background: rgba(160, 20, 20, 0); } }
+body.quake .char-page { animation: quake 0.6s cubic-bezier(.36,.07,.19,.97); }
+@keyframes quake { 10%, 90% { transform: translate(-2px, 1px); } 20%, 80% { transform: translate(4px, -2px); } 30%, 50%, 70% { transform: translate(-6px, 2px); } 40%, 60% { transform: translate(6px, -1px); } }
+@media (prefers-reduced-motion: reduce) { .hitfx .claw { animation: none; stroke-dashoffset: 0; opacity: 0.6; } body.quake .char-page { animation: none; } }

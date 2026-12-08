@@ -20,7 +20,7 @@ import { GroupMoves } from '../components/GroupMoves'
 import { TagTeamFlow } from '../components/TagTeam'
 import { Countdowns } from '../components/Countdowns'
 import { FearAmbience, FearAura, HopeAura } from '../components/FearAura'
-import { Campfire, DeathCrack, LongRestSky, StressOverflow, useRise } from '../components/Effects'
+import { Campfire, DeathCrack, HitFx, LongRestSky, StressOverflow, useRise } from '../components/Effects'
 import { CardFlowDock, ModeSheet, ScaleSheet, type CardFlow } from '../components/CardPlay'
 import { cannotUse, cardPatch, diceSpec, sourceValue, unstoppable, UNSTOPPABLE, type CardAction } from '../lib/cardEffects'
 import { FearTrack, ownerName, PartyCard, RollLog } from '../components/Party'
@@ -308,6 +308,7 @@ export function CharacterPage({ id }: { id: string }) {
         right={canEdit && <button className="btn btn-ghost small" onClick={() => setSheet('edit')}>Modifica</button>} />
 
       <LevelUpFx level={c.level} name={c.name} />
+      <HitFx marked={c.hp_marked} />
       <header className="char-hero with-class" style={{ ['--c1' as string]: classColors(c.data.class_id)[0], ['--c2' as string]: classColors(c.data.class_id)[1] }}>
         <ClassSigil id={c.data.class_id} className="hero-watermark" size={220} />
         {!portrait && <span className="hero-monogram" aria-hidden="true">{c.name.trim().charAt(0).toUpperCase()}<ClassSigil id={c.data.class_id} size={30} /></span>}
