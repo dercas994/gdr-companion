@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useApp } from '../App'
-import type { Character, Homebrew } from '../lib/types'
+import type { Adversary, Character, Homebrew } from '../lib/types'
+import { AdversaryEditor, blankAdversary } from './Encounter'
+import { advKind, GearGlyph } from './GearArt'
 import { armorScore } from '../lib/rules'
 import { ErrorLine, Spinner, useAsync, useToast } from './ui'
 import { HbAddButtons, homebrewStats, HomebrewEditor, KIND_LABEL, newId } from './Homebrew'
@@ -62,6 +64,7 @@ export function CompendiumTab({ campaignId, characters, patchCharacter }: {
   }
 
   return (
+    <>
     <section className="compendium">
       <div className="section-head">
         <h2>Homebrew della campagna</h2>
@@ -101,6 +104,42 @@ export function CompendiumTab({ campaignId, characters, patchCharacter }: {
       </div>
       {editing && <HomebrewEditor item={editing} onClose={() => setEditing(null)} onSave={save}
         onDelete={list?.some(x => x.id === editing.id) ? () => remove(editing) : undefined} />}
+    </section>
+    <MyAdversaries />
+    </>
+  )
+}
+
+/** I tuoi avversari: li vedi solo tu, in tutte le campagne di Daggerheart. */
+function MyAdversaries() {
+  const { be } = useApp()
+  const toast = useToast()
+  const [list, setList] = useState<Adversary[] | null>(null)
+  const [editing, setEditing] = useState<Adversary | null>(null)
+  const load = useAsync()
+  useEffect(() => { load.run<Adversary[]>(() => be.listCustomAdversaries()).then(x => x && setList(x)) }, [be])
+  return (
+    <section className="compendium my-advs">
+      <div className="section-head">
+        <h2>I tuoi avversari <small>li vedi solo tu</small></h2>
+        <button className="btn btn-ghost small" onClick={() => setEditing(blankAdversary())}>+ Avversario</button>
+      </div>
+      <p className="hint">Nemici creati da te: li trovi nel Bestiario quando prepari uno scontro, in tutte le tue campagne di Daggerheart.</p>
+      {load.busy && !list && <Spinner />}
+      <ErrorLine error={load.error} />
+      {list?.length === 0 && <p className="empty">Ancora nessun avversario tuo.</p>}
+      <div className="hb-list">
+        {list?.slice().sort((x, y) => x.name.localeCompare(y.name)).map(a => (
+          <button key={a.id} type="button" className="adv-row" onClick={() => setEditing(a)}>
+            <GearGlyph kind={advKind(a.type)} className={`tier-${a.tier}`} />
+            <span><b>{a.name}</b><small>{a.type_it}, rango {a.tier}: Difficoltà {a.difficulty}, {a.hp} PF, {a.features.length} caratteristiche</small></span>
+            <span className="adv-edit">Modifica</span>
+          </button>
+        ))}
+      </div>
+      {editing && <AdversaryEditor a={editing} onClose={() => setEditing(null)}
+        onSaved={a => { setList(l => [...(l ?? []).filter(x => x.id !== a.id), a]); setEditing(null); toast({ text: `${a.name} salvato` }) }}
+        onDeleted={id => { setList(l => l?.filter(x => x.id !== id) ?? null); setEditing(null); toast({ text: 'Avversario eliminato' }) }} />}
     </section>
   )
 }

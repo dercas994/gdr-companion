@@ -260,6 +260,8 @@ export interface EncounterUnit {
   note?: string
   /** Condizioni (Vulnerabile, Trattenuto…) */
   cond?: string[]
+  /** Nascosto ai giocatori (imboscata, fase successiva di un boss). */
+  hidden?: boolean
 }
 /** Ambiente aggiunto a uno scontro: del manuale (env) o creato dal master (custom). */
 export interface EncounterEnv { uid: string; env?: string; custom?: { name: string; text: string } }

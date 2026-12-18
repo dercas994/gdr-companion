@@ -118,7 +118,7 @@ export function EncounterTab({ campaignId, campaign, partySize, patchCampaign, c
     if (stageOf(cur) === 'in_corso') {
       publish({
         encounter_id: cur.id, name: cur.name,
-        foes: cur.units.map(u => { const a = byId(u.adv); return { uid: u.uid, name: u.name, state: foeState(u.hp, a?.hp ?? 0, u.defeated), ...(u.cond?.length && !u.defeated ? { cond: u.cond } : {}) } }),
+        foes: cur.units.filter(u => !u.hidden).map(u => { const a = byId(u.adv); return { uid: u.uid, name: u.name, state: foeState(u.hp, a?.hp ?? 0, u.defeated), ...(u.cond?.length && !u.defeated ? { cond: u.cond } : {}) } }),
       })
     } else if (shownId.current === cur.id) publish(cleared)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -397,7 +397,7 @@ function UnitCard({ u, a, onChange, onRemove, onDefeatMinions, onRoll, onFear }:
   }
 
   return (
-    <article className={`unit t-${a.type.toLowerCase()} ${u.defeated ? 'down' : ''} ${ash ? 'crumbling' : ''} ${!u.defeated && a.hp - u.hp <= Math.max(1, Math.floor(a.hp / 4)) && u.hp > 0 ? 'critical' : ''}`}>
+    <article className={`unit t-${a.type.toLowerCase()} ${u.hidden ? 'is-hidden' : ''} ${u.defeated ? 'down' : ''} ${ash ? 'crumbling' : ''} ${!u.defeated && a.hp - u.hp <= Math.max(1, Math.floor(a.hp / 4)) && u.hp > 0 ? 'critical' : ''}`}>
       {ash > 0 && <AshBurst id={`${u.uid}${ash}`} key={ash} />}
       <header className="unit-head">
         <GearGlyph kind={advKind(a.type)} className={`tier-${a.tier}`} />
@@ -415,6 +415,9 @@ function UnitCard({ u, a, onChange, onRemove, onDefeatMinions, onRoll, onFear }:
         <span>{a.weapon}: {RANGE_IT[a.range] ?? a.range}, {dmgDice} {DMG_IT(a.damage_type)}{hordeHalf ? ' (orda dimezzata)' : ''}</span>
       </div>
 
+      <button type="button" className={`unit-hide ${u.hidden ? 'on' : ''}`} onClick={() => onChange({ hidden: !u.hidden })} aria-pressed={!!u.hidden}>
+        {u.hidden ? 'Nascosto ai giocatori: tocca per mostrarlo' : 'Visibile ai giocatori'}
+      </button>
       <CondToggles compact list={u.cond ?? []} onChange={cond => onChange({ cond })} disabled={u.defeated} />
       {!minion && <div className="unit-track"><span>PF</span><Pips kind="hp" size="sm" max={a.hp} value={u.hp} onChange={hp => onChange({ hp, defeated: hp >= a.hp })} /></div>}
       {a.stress > 0 && <div className="unit-track"><span>Stress</span><Pips kind="stress" size="sm" max={a.stress} value={u.stress} onChange={stress => onChange({ stress })} /></div>}
@@ -548,16 +551,17 @@ function BestiarySheet({ all, onClose, onAdd, onEdit }: { all: Adversary[]; onCl
   )
 }
 
-function blankAdversary(): Adversary {
+export function blankAdversary(): Adversary {
   return {
     id: '', tier: 1, type: 'Standard', type_it: 'Avversario Base', name: '', desc: '', motives: '', difficulty: 12, thresholds: [6, 12],
     hp: 5, stress: 3, atk: 1, weapon: 'Arma', range: 'Melee', damage: '1d8+2', damage_type: 'phy', experience: '', features: [], custom: true,
   }
 }
 
-function AdversaryEditor({ a, onClose, onSaved, onDeleted }: { a: Adversary; onClose: () => void; onSaved: (a: Adversary) => void; onDeleted: (id: string) => void }) {
+export function AdversaryEditor({ a, onClose, onSaved, onDeleted }: { a: Adversary; onClose: () => void; onSaved: (a: Adversary) => void; onDeleted: (id: string) => void }) {
   const { be } = useApp()
   const [v, setV] = useState<Adversary>(a)
+  const [sure, setSure] = useState(false)
   const job = useAsync()
   const set = (p: Partial<Adversary>) => setV(x => ({ ...x, ...p }))
   const setF = (i: number, p: Partial<Adversary['features'][number]>) => set({ features: v.features.map((f, j) => (j === i ? { ...f, ...p } : f)) })
@@ -618,9 +622,9 @@ function AdversaryEditor({ a, onClose, onSaved, onDeleted }: { a: Adversary; onC
       <button className="btn btn-ghost small" onClick={() => set({ features: [...v.features, { name: '', kind: 'action', text: '' }] })}>+ Caratteristica</button>
       <ErrorLine error={job.error} />
       <div className="row-gap end">
-        {a.id && <button className="btn btn-ghost danger-text" disabled={job.busy} onClick={async () => {
-          if (confirm(`Eliminare «${a.name}» dai tuoi avversari?`) && await job.run(() => be.deleteCustomAdversary(a.id).then(() => true))) onDeleted(a.id)
-        }}>Elimina</button>}
+        {a.id && (sure
+          ? <button className="btn btn-danger" disabled={job.busy} onClick={async () => { if (await job.run(() => be.deleteCustomAdversary(a.id).then(() => true))) onDeleted(a.id) }}>Sì, elimina</button>
+          : <button className="btn btn-ghost danger-text" disabled={job.busy} onClick={() => setSure(true)}>Elimina</button>)}
         <button className="btn btn-primary" disabled={job.busy || !v.name.trim()} onClick={async () => {
           const saved = await job.run(() => be.saveCustomAdversary({ ...v, name: v.name.trim(), thresholds: v.type === 'Minion' ? null : v.thresholds, custom: true }))
           if (saved) onSaved(saved)

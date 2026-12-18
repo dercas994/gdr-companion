@@ -192,9 +192,9 @@ export const demoBackend: Backend = {
     if (x) Object.assign(x, e, { updated_at: now }); else { x = { id: uid(), campaign_id: cid, name: '', units: [], active: true, stage: 'pronto', created_at: now, updated_at: now, ...e }; db.encounters.push(x) }
     save(db); return x },
   async deleteEncounter(id) { const db = load(); db.encounters = (db.encounters ?? []).filter(e => e.id !== id); save(db) },
-  async listCustomAdversaries(cid) { return (load().customAdv ?? []).filter(a => a.campaign_id === cid).map(a => ({ ...a.data, id: a.id, custom: true })) },
-  async saveCustomAdversary(cid, a) { const db = load(); db.customAdv ??= []; const { id, ...rest } = a; let x = db.customAdv.find(y => y.id === id)
-    if (x) x.data = rest; else { x = { id: uid(), owner: me()!.id, campaign_id: cid, data: rest }; db.customAdv.push(x) } save(db); return { ...x.data, id: x.id, custom: true } },
+  async listCustomAdversaries() { return (load().customAdv ?? []).map(a => ({ ...a.data, id: a.id, custom: true })) },
+  async saveCustomAdversary(a) { const db = load(); db.customAdv ??= []; const { id, ...rest } = a; let x = db.customAdv.find(y => y.id === id)
+    if (x) x.data = rest; else { x = { id: uid(), owner: me()!.id, data: rest }; db.customAdv.push(x) } save(db); return { ...x.data, id: x.id, custom: true } },
   async deleteCustomAdversary(id) { const db = load(); db.customAdv = (db.customAdv ?? []).filter(a => a.id !== id); save(db) },
   async listCountdowns(cid) { const db = load(); const gm = db.campaigns.find(x => x.id === cid)?.gm_id === me()!.id
     return (db.countdowns ?? []).filter(c => c.campaign_id === cid && (gm || c.visible)).sort((a, b) => a.sort - b.sort) },
